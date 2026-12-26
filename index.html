@@ -95,7 +95,7 @@
   .hero h1 { font-size: clamp(2.15rem, 4.4vw, 3.45rem); line-height: 1.12; margin: 0.9rem 0 1.15rem; letter-spacing: -0.025em; }
   .hero h1 .hl { background: linear-gradient(135deg, var(--primary-dark), var(--primary-bright)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .hero p { color: var(--muted); font-size: 1.08rem; max-width: 580px; margin-bottom: 1.75rem; }
-  .coupon-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.65rem; background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 0 auto 2rem; max-width: 680px; box-shadow: var(--shadow); }
+  .coupon-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.65rem; background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 0 auto 2rem; max-width: 720px; box-shadow: var(--shadow); }
   .coupon-bar input { flex: 1; min-width: 210px; max-width: 300px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
   .founder-card { display: flex; flex-direction: column; gap: 0.85rem; }
   .founder-photo-wrap { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--primary-tint); }
@@ -230,7 +230,7 @@
 <div id="modalRoot"></div>
 <div class="toast-wrap" id="toastRoot"></div>
 <script>
-const STORAGE_KEY = 'dsevora_lms_v16';
+const STORAGE_KEY = 'dsevora_lms_v17';
 const COUPON_CODE = 'DS2027';
 const PAYMENT_QR_IMAGE_URL = 'https://i.ibb.co/XxHS1872/IMG-20261226-WA0007.jpg';
 const ADVANCED_VIDEO_EDITING_ZOOM = 'https://us05web.zoom.us/j/84317751730?pwd=Z4fa3HRirSnIUI1k6qGORelDJzjLhP.1';
@@ -378,7 +378,7 @@ function seedDB() {
     settings: { referralRewardEnabled: true, referralRewardAmount: 250, referralTerms: 'Rewards apply after admin verification of completed enrollment.' },
     faqs: [
       { q: 'How do I access courses after enrolling?', a: 'Complete payment on the Enroll form, then log in with your credentials via Student Login. All packages include Lifetime Access.' },
-      { q: 'How does the DS2027 coupon code work?', a: 'Enter coupon code DS2027 to apply 50% OFF and unlock the special offer prices (₹1,500, ₹3,000, and ₹7,000).' },
+      { q: 'How does the DS2027 coupon code work?', a: 'Enter coupon code DS2027 to unlock offer pricing: 50% OFF on PRO + NORMAL (₹1,500) and PREMIUM + ADVANCE (₹3,000), and 61.11% OFF on PREMIUM PLUS (₹7,000).' },
       { q: 'How are certificates verified?', a: 'Every certificate carries a unique ID and QR matrix verifiable on the Certificates page.' }
     ]
   };
@@ -396,15 +396,22 @@ function getPkgOfferPrice(pkg) {
 function getPkgActivePrice(pkg) {
   return couponApplied ? getPkgOfferPrice(pkg) : getPkgDisplayPrice(pkg);
 }
+function getPkgDiscountPct(pkg) {
+  const disp = getPkgDisplayPrice(pkg);
+  const offer = getPkgOfferPrice(pkg);
+  if (!disp || offer >= disp) return 0;
+  const pct = ((disp - offer) / disp) * 100;
+  return Number.isInteger(pct) ? String(pct) : pct.toFixed(2);
+}
 function applyCouponCode(rawVal) {
   const code = String(rawVal || '').trim().toUpperCase();
   couponInputDraft = code;
   if (code === COUPON_CODE) {
     couponApplied = true;
-    toast('Coupon DS2027 applied — 50% OFF unlocked!');
+    toast('Coupon DS2027 applied — up to 61.11% OFF unlocked!');
   } else {
     couponApplied = false;
-    toast('Invalid coupon code. Try DS2027 for 50% OFF.', 'error');
+    toast('Invalid coupon code. Try DS2027.', 'error');
   }
   render();
 }
@@ -421,7 +428,7 @@ function couponBarHTML() {
       <input class="form-control" id="couponInput" value="${esc(couponInputDraft)}" placeholder="Enter Coupon Code (e.g. DS2027)" oninput="couponInputDraft = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCouponCode(this.value);}">
       <button class="btn btn-primary btn-sm" type="button" onclick="applyCouponCode(document.getElementById('couponInput').value)">Apply</button>
       ${couponApplied ? `<button class="btn btn-soft btn-sm" type="button" onclick="clearCouponCode()">Remove</button>` : ''}
-      ${couponApplied ? `<span class="badge">50% OFF Applied (DS2027)</span>` : `<span class="badge badge-gray">Standard Price Shown</span>`}
+      ${couponApplied ? `<span class="badge">DS2027 Applied (50% / 61.11% OFF)</span>` : `<span class="badge badge-gray">Standard Price Shown</span>`}
     </div>
   `;
 }
@@ -482,13 +489,13 @@ function packageCardHTML(pkg) {
   const bannerSrc = pkg.banner || defaultBanners[pkg.id]?.img || '';
   const bannerHref = pkg.bannerLink || defaultBanners[pkg.id]?.link || '#courses';
   const displayPrice = getPkgDisplayPrice(pkg);
-  const offerPrice = getPkgOfferPrice(pkg);
   const activePrice = getPkgActivePrice(pkg);
+  const pct = getPkgDiscountPct(pkg);
   return `
     <div class="card pkg-card ${pkg.featured ? 'featured' : ''}">
       <div class="flex justify-between items-center gap-1 flex-wrap">
         <span class="badge">${esc(pkg.badge || 'Course')}</span>
-        ${couponApplied ? `<span class="badge badge-info">50% OFF</span>` : `<span style="font-size:0.84rem; color:var(--primary-dark); font-weight:700;">Lifetime Access</span>`}
+        ${couponApplied ? `<span class="badge badge-info">${pct}% OFF</span>` : `<span style="font-size:0.84rem; color:var(--primary-dark); font-weight:700;">Lifetime Access</span>`}
       </div>
       <h3 class="mt-2">${esc(pkg.name)}</h3>
       <div class="pkg-price-wrap">
@@ -568,7 +575,7 @@ function viewCourses() {
         <div class="section-header">
           <span class="badge">Courses & Categories • Lifetime Access</span>
           <h2>Skill Packages & Learning Tracks</h2>
-          <p>Every package includes Lifetime Access. Filter by skill category or apply coupon code DS2027 for 50% OFF.</p>
+          <p>Every package includes Lifetime Access. Filter by skill category or apply coupon code DS2027.</p>
         </div>
         ${couponBarHTML()}
         <div class="flex flex-wrap justify-center gap-1 mb-3">
@@ -640,13 +647,14 @@ function openEnrollModal(pkgId) {
   const u = currentUser();
   const displayPrice = getPkgDisplayPrice(pkg);
   const activePrice = getPkgActivePrice(pkg);
+  const pct = getPkgDiscountPct(pkg);
   document.getElementById('modalRoot').innerHTML = `
     <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
       <div class="modal">
         <button class="modal-close" onclick="closeModal()">&times;</button>
-        <span class="badge">${esc(pkg.name)} • ₹${activePrice.toLocaleString('en-IN')} ${couponApplied ? `(50% OFF from ₹${displayPrice.toLocaleString('en-IN')})` : ''} • Lifetime Access</span>
+        <span class="badge">${esc(pkg.name)} • ₹${activePrice.toLocaleString('en-IN')} ${couponApplied ? `(${pct}% OFF from ₹${displayPrice.toLocaleString('en-IN')})` : ''} • Lifetime Access</span>
         <h2 class="mt-1">Enroll Now</h2>
-        <p style="color:var(--muted);font-size:0.88rem;">Fill in your details, apply coupon code <strong>DS2027</strong> for 50% OFF if needed, and scan the QR code below to complete payment.</p>
+        <p style="color:var(--muted);font-size:0.88rem;">Fill in your details, apply coupon code <strong>DS2027</strong> if needed, and scan the QR code below to complete payment.</p>
         <form class="mt-2" onsubmit="submitEnrollRequest(event, '${pkg.id}')">
           <div class="form-group">
             <label class="form-label">Coupon Code</label>
@@ -685,7 +693,8 @@ function submitEnrollRequest(e, pkgId) {
 function openPackageDetails(pkgId) {
   const pkg = DB.packages.find(p => p.id === pkgId);
   const activePrice = getPkgActivePrice(pkg);
-  document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">Lifetime Access${couponApplied ? ' • 50% OFF' : ''}</span><h2 class="mt-1">${esc(pkg.name)} — ₹${activePrice.toLocaleString('en-IN')}</h2><p style="color:var(--muted);">${esc(pkg.description)}</p><h4 class="mt-3 mb-1">Modules & Lessons</h4>${pkg.modules.map(m => `<div class="card mb-2"><strong>${esc(m.title)}</strong><ul style="padding-left:1.2rem;margin-top:0.35rem;">${m.lessons.map(l=>`<li>${esc(l.title)} (${esc(l.dur)})</li>`).join('')}</ul></div>`).join('')}<button class="btn btn-primary w-full" onclick="closeModal();openEnrollModal('${pkg.id}')">Enroll Now</button></div></div>`;
+  const pct = getPkgDiscountPct(pkg);
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">Lifetime Access${couponApplied ? ` • ${pct}% OFF` : ''}</span><h2 class="mt-1">${esc(pkg.name)} — ₹${activePrice.toLocaleString('en-IN')}</h2><p style="color:var(--muted);">${esc(pkg.description)}</p><h4 class="mt-3 mb-1">Modules & Lessons</h4>${pkg.modules.map(m => `<div class="card mb-2"><strong>${esc(m.title)}</strong><ul style="padding-left:1.2rem;margin-top:0.35rem;">${m.lessons.map(l=>`<li>${esc(l.title)} (${esc(l.dur)})</li>`).join('')}</ul></div>`).join('')}<button class="btn btn-primary w-full" onclick="closeModal();openEnrollModal('${pkg.id}')">Enroll Now</button></div></div>`;
 }
 function openCoursePlayer(pkgId) { const u = currentUser(); if (!u) return openAuthModal('login'); const enr = DB.enrollments.find(e => e.userId === u.id && e.packageId === pkgId); if (!enr) return toast('Enroll first to access protected lessons.', 'warn'); const pkg = DB.packages.find(p => p.id === pkgId); activeCourseId = pkgId; const allLessons = pkg.modules.flatMap(m => m.lessons); if (!activeLessonId || !allLessons.some(l => l.id === activeLessonId)) activeLessonId = allLessons[0]?.id; const lesson = allLessons.find(l => l.id === activeLessonId) || allLessons[0]; const idx = allLessons.findIndex(l => l.id === lesson.id); const done = enr.completedLessons.includes(lesson.id); const pct = Math.min(100, Math.round((enr.completedLessons.length / (allLessons.length || 1)) * 100)); document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:780px;"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">${esc(pkg.name)} • Lifetime Access • ${pct}%</span><h2 class="mt-1">${esc(lesson.title)}</h2><div class="progress-track mt-1 mb-2"><div class="progress-fill" style="width:${pct}%"></div></div><div class="card mb-2" style="background:var(--primary-tint);"><strong>Video Lesson Preview (${esc(lesson.dur)})</strong><p class="mt-1" style="color:var(--muted);">${esc(lesson.notes)}</p></div><div class="flex flex-wrap justify-between gap-1 mb-3"><button class="btn btn-outline btn-sm" ${idx<=0?'disabled':''} onclick="activeLessonId='${allLessons[Math.max(0,idx-1)].id}';openCoursePlayer('${pkgId}')">Previous</button><button class="btn btn-primary btn-sm" onclick="toggleLessonDone('${pkgId}','${lesson.id}')">${done?'Completed ✓':'Mark Complete'}</button><button class="btn btn-outline btn-sm" ${idx>=allLessons.length-1?'disabled':''} onclick="activeLessonId='${allLessons[Math.min(allLessons.length-1,idx+1)].id}';openCoursePlayer('${pkgId}')">Next</button></div><h4>Syllabus</h4><div class="flex flex-col gap-1 mt-1">${allLessons.map(l => `<button class="side-btn ${l.id===lesson.id?'active':''}" onclick="activeLessonId='${l.id}';openCoursePlayer('${pkgId}')">${enr.completedLessons.includes(l.id)?'✓':'○'} ${esc(l.title)}</button>`).join('')}</div></div></div>`; }
 function toggleLessonDone(pkgId, lessonId) { const u = currentUser(); const enr = DB.enrollments.find(e => e.userId === u.id && e.packageId === pkgId); if (!enr) return; const i = enr.completedLessons.indexOf(lessonId); if (i >= 0) enr.completedLessons.splice(i, 1); else enr.completedLessons.push(lessonId); saveDB(); openCoursePlayer(pkgId); render(); }
