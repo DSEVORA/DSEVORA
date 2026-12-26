@@ -338,8 +338,9 @@
 <div class="toast-wrap" id="toastRoot"></div>
 
 <script>
-const STORAGE_KEY = 'dsevora_lms_v10';
+const STORAGE_KEY = 'dsevora_lms_v14';
 const PAYMENT_QR_IMAGE_URL = 'https://i.ibb.co/XxHS1872/IMG-20261226-WA0007.jpg';
+const ADVANCED_VIDEO_EDITING_ZOOM = 'https://us05web.zoom.us/j/84317751730?pwd=Z4fa3HRirSnIUI1k6qGORelDJzjLhP.1';
 
 async function sha256(text) {
   try {
@@ -352,6 +353,37 @@ async function sha256(text) {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return 'h_' + (h >>> 0).toString(16);
+}
+
+function defaultLiveClasses() {
+  const subjects = [
+    ['Normal Video Editing', 'Dhrubo Singha', 'Beginner cuts, transitions, audio & export live classes.', 'Link Pending — Update in Admin', ''],
+    ['Advanced Video Editing', 'Dhrubo Singha', 'Color grading, keyframes, speed ramps & effects live classes.', '28/12/2026 সোমবার', ADVANCED_VIDEO_EDITING_ZOOM],
+    ['Professional Video Editing', 'Dhrubo Singha', 'Client-ready timelines, sound design & delivery live classes.', 'Link Pending — Update in Admin', ''],
+    ['Graphic Design', 'Dhrubo Singha', 'Posters, thumbnails, branding & layout live classes.', 'Link Pending — Update in Admin', ''],
+    ['Photo Editing', 'Dhrubo Singha', 'Retouching, masking, lighting & export live classes.', 'Link Pending — Update in Admin', ''],
+    ['Canva Design', 'Dhrubo Singha', 'Social creatives, templates & fast branding live classes.', 'Link Pending — Update in Admin', ''],
+    ['Communication Skills', 'Supravat Manna', 'Fluency, professional writing & interview live classes.', 'Link Pending — Update in Admin', ''],
+    ['Public Speaking', 'Supravat Manna', 'Stage confidence, storytelling & presentation live classes.', 'Link Pending — Update in Admin', ''],
+    ['C Programming', 'Dhrubo Singha', 'Logic building, pointers & problem-solving live classes.', 'Link Pending — Update in Admin', ''],
+    ['Python Programming', 'Dhrubo Singha', 'Scripting, automation & projects live classes.', 'Link Pending — Update in Admin', ''],
+    ['Website Development', 'Dhrubo Singha', 'HTML, CSS, JavaScript & responsive UI live classes.', 'Link Pending — Update in Admin', ''],
+    ['Freelancing', 'Supravat Manna', 'Proposals, pricing, scope & client handling live classes.', 'Link Pending — Update in Admin', ''],
+    ['Portfolio Creation', 'Dhrubo Singha', 'Case studies, showreels & project showcases live classes.', 'Link Pending — Update in Admin', ''],
+    ['Affiliate Marketing', 'Supravat Manna', 'Funnels, trust building & campaign live classes.', 'Link Pending — Update in Admin', ''],
+    ['Digital Marketing', 'Supravat Manna', 'Ads, content strategy & analytics live classes.', 'Link Pending — Update in Admin', ''],
+    ['Internal Placement Assistance', 'Supravat Manna & Dhrubo Singha', 'Mock reviews, resume prep & career guidance live classes.', 'Link Pending — Update in Admin', '']
+  ];
+  return subjects.map(([courseName, instructor, desc, datetime, zoomLink], i) => ({
+    id: 'LC_SUB_' + (i + 1),
+    courseName,
+    title: `${courseName} — Zoom Live Class`,
+    instructor,
+    datetime,
+    desc,
+    zoomLink,
+    recording: ''
+  }));
 }
 
 function seedDB() {
@@ -412,14 +444,15 @@ function seedDB() {
       ]
     },
     categories: [
-      'Affiliate Marketing', 'Digital Marketing', 'Video Editing', 'Graphic Design',
-      'Photo Editing', 'C Programming', 'Python', 'Communication Skills',
-      'Website Development', 'Public Speaking', 'Freelancing'
+      'Normal Video Editing', 'Advanced Video Editing', 'Professional Video Editing',
+      'Graphic Design', 'Photo Editing', 'Canva Design', 'Communication Skills',
+      'Public Speaking', 'C Programming', 'Python Programming', 'Website Development',
+      'Freelancing', 'Portfolio Creation', 'Affiliate Marketing', 'Digital Marketing'
     ],
     packages: [
       {
         id: 'pkg_pro', name: 'PRO + NORMAL', price: 1500, duration: 'Lifetime Access', badge: 'Starter • Lifetime', featured: false,
-        category: 'Video Editing', instructor: 'Dhrubo Singha',
+        category: 'Normal Video Editing', instructor: 'Dhrubo Singha',
         banner: 'https://i.ibb.co/MxHmd9tv/file-00000000ede09210acc0a2a8251a1d27.png',
         bannerLink: 'https://ibb.co/VcGs63z1',
         description: 'Essential video editing skills for beginners with lifetime access.',
@@ -504,26 +537,7 @@ function seedDB() {
       { id: 'ENR001', userId: 'DSE2026001', packageId: 'pkg_prem', status: 'active', access: 'Lifetime Access', completedLessons: ['l4'], paidAmount: 3000, date: '2026-09-01' }
     ],
     enrollmentRequests: [],
-    liveClasses: [
-      {
-        id: 'LC_PRO', packageId: 'pkg_pro', courseName: 'PRO + NORMAL',
-        title: 'PRO + NORMAL — Zoom Live Class', instructor: 'Dhrubo Singha',
-        datetime: 'Link Pending — Update in Admin', desc: 'Dedicated Zoom meeting room for PRO + NORMAL students.',
-        zoomLink: '', recording: ''
-      },
-      {
-        id: 'LC_PREM', packageId: 'pkg_prem', courseName: 'PREMIUM + ADVANCE',
-        title: 'PREMIUM + ADVANCE — Zoom Live Class', instructor: 'Dhrubo Singha & Supravat Manna',
-        datetime: 'Link Pending — Update in Admin', desc: 'Dedicated Zoom meeting room for PREMIUM + ADVANCE students.',
-        zoomLink: '', recording: ''
-      },
-      {
-        id: 'LC_PLUS', packageId: 'pkg_plus', courseName: 'PREMIUM PLUS',
-        title: 'PREMIUM PLUS — Zoom Live Class', instructor: 'Dhrubo Singha & Supravat Manna',
-        datetime: 'Link Pending — Update in Admin', desc: 'Dedicated Zoom meeting room for PREMIUM PLUS students.',
-        zoomLink: '', recording: ''
-      }
-    ],
+    liveClasses: defaultLiveClasses(),
     quizzes: [
       {
         id: 'QZ1', title: 'Digital Skills & Editing Assessment', packageId: 'pkg_pro', durationSec: 180, marksPerQ: 20,
@@ -591,6 +605,11 @@ async function initDB() {
     try { DB = JSON.parse(raw); } catch (_) { DB = seedDB(); }
   } else {
     DB = seedDB();
+  }
+  const adv = (DB.liveClasses || []).find(x => x.id === 'LC_SUB_2' || x.courseName === 'Advanced Video Editing');
+  if (adv) {
+    adv.zoomLink = ADVANCED_VIDEO_EDITING_ZOOM;
+    adv.datetime = '28/12/2026 সোমবার';
   }
   const defaults = {
     'student@dsevora.com': 'password123',
@@ -916,14 +935,25 @@ function viewCourses() {
 
 function setCat(cat) { currentCat = cat; render(); }
 
+function joinZoomClass(id) {
+  const lc = DB.liveClasses.find(x => x.id === id);
+  const url = (lc?.zoomLink || '').trim();
+  if (!url) {
+    toast(`Zoom link will be added soon for ${lc?.courseName || lc?.title || 'this class'}.`, 'warn');
+    return;
+  }
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!win) {
+    location.href = url;
+  }
+}
+
 function liveClassCardHTML(lc) {
-  const hasZoom = Boolean(lc.zoomLink && lc.zoomLink.trim());
-  const zoomHref = hasZoom ? esc(lc.zoomLink.trim()) : '#live';
-  const zoomAction = hasZoom
-    ? `href="${zoomHref}" target="_blank" rel="noopener"`
-    : `href="#live" onclick="toast('Zoom link will be added soon for ${esc(lc.courseName || lc.title)}.', 'warn'); return false;"`;
+  const rawZoom = (lc.zoomLink || '').trim();
+  const hasZoom = Boolean(rawZoom);
+  const zoomHref = hasZoom ? esc(rawZoom) : '#live';
   const recAction = lc.recording && lc.recording.trim()
-    ? `<a class="btn btn-soft btn-sm" href="${esc(lc.recording.trim())}" target="_blank" rel="noopener">Recording</a>`
+    ? `<a class="btn btn-soft btn-sm" href="${esc(lc.recording.trim())}" target="_blank" rel="noopener noreferrer">Recording</a>`
     : `<button class="btn btn-soft btn-sm" type="button" onclick="toast('Recording not uploaded yet.', 'warn')">Recording</button>`;
   return `
     <div class="card">
@@ -935,7 +965,8 @@ function liveClassCardHTML(lc) {
       <p class="mt-1" style="font-size:0.84rem;color:var(--primary-dark);font-weight:600;">${esc(lc.datetime)}</p>
       <p class="mt-1" style="color:var(--muted);font-size:0.9rem;">${esc(lc.desc)}</p>
       <div class="flex gap-1 mt-3 flex-wrap">
-        <a class="btn btn-primary btn-sm" ${zoomAction}>Join Zoom Class</a>
+        <a class="btn btn-primary btn-sm" href="${zoomHref}" target="_blank" rel="noopener noreferrer" onclick="joinZoomClass('${esc(lc.id)}'); ${hasZoom ? '' : 'return false;'}">Join Zoom Class</a>
+        ${hasZoom ? `<button class="btn btn-outline btn-sm" type="button" onclick="copyText('${esc(rawZoom)}')">Copy Link</button>` : ''}
         ${recAction}
       </div>
     </div>
@@ -948,8 +979,8 @@ function viewLive() {
       <div class="container">
         <div class="section-header">
           <span class="badge">Live Classes • Zoom</span>
-          <h2>Course-wise Zoom Live Classes</h2>
-          <p>Each package has its own dedicated Zoom live class option. Once Zoom links are attached, one click opens the meeting.</p>
+          <h2>Subject-wise Zoom Live Classes</h2>
+          <p>Normal, Advanced & Professional Video Editing, Graphic & Photo Design, Canva, Communication, Coding, Freelancing, Marketing & Placement — every subject has its own Zoom option.</p>
         </div>
         <div class="grid grid-3">
           ${DB.liveClasses.map(liveClassCardHTML).join('')}
@@ -1275,7 +1306,7 @@ function viewAdminDashboard() {
             </div>
             <div class="form-group">
               <label class="form-label">Schedule / Note</label>
-              <input class="form-control" id="dt_${lc.id}" value="${esc(lc.datetime||'')}" placeholder="e.g. Sun 8:00 PM IST">
+              <input class="form-control" id="dt_${lc.id}" value="${esc(lc.datetime||'')}" placeholder="e.g. 28/12/2026 সোমবার">
             </div>
             <div class="flex gap-1 flex-wrap">
               <button class="btn btn-primary btn-sm" onclick="saveLiveZoom('${lc.id}')">Save Zoom Link</button>
@@ -1285,14 +1316,12 @@ function viewAdminDashboard() {
         `).join('')}
       </div>
       <form class="card" onsubmit="addLiveClass(event)">
-        <h3>Add Extra Live Class</h3>
+        <h3>Add Custom Subject Live Class</h3>
         <div class="grid grid-2 mt-2">
-          <select class="form-control" name="packageId">
-            ${DB.packages.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}
-          </select>
+          <input class="form-control" name="courseName" placeholder="Course / Subject (e.g. Excel)" required>
           <input class="form-control" name="title" placeholder="Class Title" required>
           <input class="form-control" name="instructor" placeholder="Instructor" required>
-          <input class="form-control" name="datetime" placeholder="2026-12-29 19:00" required>
+          <input class="form-control" name="datetime" placeholder="28/12/2026 সোমবার" required>
           <input class="form-control" name="zoomLink" placeholder="https://zoom.us/j/..." style="grid-column:span 2;">
         </div>
         <button class="btn btn-primary btn-sm mt-2" type="submit">Add Class</button>
@@ -1664,11 +1693,10 @@ function saveLiveZoom(id) {
 function addLiveClass(e) {
   e.preventDefault();
   const fd = new FormData(e.target);
-  const pkg = DB.packages.find(p => p.id === fd.get('packageId'));
+  const courseName = (fd.get('courseName') || 'Course').trim();
   DB.liveClasses.unshift({
     id: 'LC' + Date.now(),
-    packageId: pkg?.id || '',
-    courseName: pkg?.name || 'Course',
+    courseName,
     title: fd.get('title'),
     instructor: fd.get('instructor'),
     datetime: fd.get('datetime'),
