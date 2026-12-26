@@ -95,6 +95,8 @@
   .hero h1 { font-size: clamp(2.15rem, 4.4vw, 3.45rem); line-height: 1.12; margin: 0.9rem 0 1.15rem; letter-spacing: -0.025em; }
   .hero h1 .hl { background: linear-gradient(135deg, var(--primary-dark), var(--primary-bright)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .hero p { color: var(--muted); font-size: 1.08rem; max-width: 580px; margin-bottom: 1.75rem; }
+  .coupon-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.65rem; background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 0 auto 2rem; max-width: 680px; box-shadow: var(--shadow); }
+  .coupon-bar input { flex: 1; min-width: 210px; max-width: 300px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
   .founder-card { display: flex; flex-direction: column; gap: 0.85rem; }
   .founder-photo-wrap { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--primary-tint); }
   .founder-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -103,7 +105,9 @@
   .founder-vision { background: var(--primary-tint); border-left: 3px solid var(--primary); border-radius: 10px; padding: 0.8rem 0.95rem; font-size: 0.89rem; }
   .pkg-card { display: flex; flex-direction: column; }
   .pkg-card.featured { border: 2px solid var(--primary); box-shadow: var(--shadow-lg); }
-  .pkg-price { font-size: 2.15rem; font-weight: 800; color: var(--primary-dark); margin: 0.65rem 0; }
+  .pkg-price-wrap { margin: 0.65rem 0; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+  .pkg-price { font-size: 2.15rem; font-weight: 800; color: var(--primary-dark); line-height: 1.1; }
+  .pkg-price-old { font-size: 1.15rem; color: var(--muted); text-decoration: line-through; font-weight: 600; }
   .pkg-banner-wrap { width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--primary-tint); margin-top: 0.45rem; }
   .pkg-banner { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pkg-list { list-style: none; margin: 0.9rem 0 1.1rem; flex: 1; }
@@ -226,7 +230,8 @@
 <div id="modalRoot"></div>
 <div class="toast-wrap" id="toastRoot"></div>
 <script>
-const STORAGE_KEY = 'dsevora_lms_v15';
+const STORAGE_KEY = 'dsevora_lms_v16';
+const COUPON_CODE = 'DS2027';
 const PAYMENT_QR_IMAGE_URL = 'https://i.ibb.co/XxHS1872/IMG-20261226-WA0007.jpg';
 const ADVANCED_VIDEO_EDITING_ZOOM = 'https://us05web.zoom.us/j/84317751730?pwd=Z4fa3HRirSnIUI1k6qGORelDJzjLhP.1';
 const SUBJECT_QUIZZES = [
@@ -296,7 +301,7 @@ async function sha256(text) {
 function defaultLiveClasses() {
   const subjects = [
     ['Normal Video Editing', 'Dhrubo Singha', 'Beginner cuts, transitions, audio & export live classes.', 'Link Pending — Update in Admin', ''],
-    ['Advanced Video Editing', 'Dhrubo Singha', 'Color grading, keyframes, speed ramps & effects live classes.', '28/12/2026 সোমবার', ADVANCED_VIDEO_EDITING_ZOOM],
+    ['Advanced Video Editing', 'Dhrubo Singha', 'Color grading, keyframes, speed ramps & effects live classes.', '28/12/2026 Monday', ADVANCED_VIDEO_EDITING_ZOOM],
     ['Professional Video Editing', 'Dhrubo Singha', 'Client-ready timelines, sound design & delivery live classes.', 'Link Pending — Update in Admin', ''],
     ['Graphic Design', 'Dhrubo Singha', 'Posters, thumbnails, branding & layout live classes.', 'Link Pending — Update in Admin', ''],
     ['Photo Editing', 'Dhrubo Singha', 'Retouching, masking, lighting & export live classes.', 'Link Pending — Update in Admin', ''],
@@ -338,9 +343,9 @@ function seedDB() {
     },
     categories: ['Normal Video Editing', 'Advanced Video Editing', 'Professional Video Editing', 'Graphic Design', 'Photo Editing', 'Canva Design', 'Communication Skills', 'Public Speaking', 'C Programming', 'Python Programming', 'Website Development', 'Freelancing', 'Portfolio Creation', 'Affiliate Marketing', 'Digital Marketing'],
     packages: [
-      { id: 'pkg_pro', name: 'PRO + NORMAL', price: 1500, duration: 'Lifetime Access', badge: 'Starter • Lifetime', featured: false, category: 'Normal Video Editing', instructor: 'Dhrubo Singha', banner: 'https://i.ibb.co/MxHmd9tv/file-00000000ede09210acc0a2a8251a1d27.png', bannerLink: 'https://ibb.co/VcGs63z1', description: 'Essential video editing skills for beginners with lifetime access.', features: ['Lifetime Access', 'Normal Video Editing'], modules: [{ title: 'Module 1: Editing Basics', lessons: [{ id: 'l1', title: 'Timeline Cuts & Transitions', dur: '18m', notes: 'Cut pacing, jump cuts, cross-dissolves, and 1080p export settings.' }, { id: 'l2', title: 'Audio Cleanup & Music', dur: '21m', notes: 'Voice leveling, noise reduction, and copyright-safe audio.' }] }] },
-      { id: 'pkg_prem', name: 'PREMIUM + ADVANCE', price: 3000, duration: 'Lifetime Access', badge: 'Most Popular • Lifetime', featured: true, category: 'Graphic Design', instructor: 'Dhrubo Singha & Supravat Manna', banner: 'https://i.ibb.co/Lz41BV52/file-00000000e5b092108059942045d69e6a.png', bannerLink: 'https://ibb.co/8DF9G1cS', description: 'Advanced editing, graphic design, photo editing, and communication mastery with lifetime access.', features: ['Lifetime Access', 'Advanced Video Editing', 'Graphic Design', 'Photo Editing', 'Communication Skills'], modules: [{ title: 'Module 1: Motion & Color', lessons: [{ id: 'l4', title: 'Color Grading & Keyframes', dur: '28m', notes: 'LUT workflows, curves, skin tones, and motion easing.' }, { id: 'l5', title: 'Social Campaign Design', dur: '25m', notes: 'Typography hierarchy, grid systems, and poster layout.' }] }, { title: 'Module 2: Photo Retouching', lessons: [{ id: 'l6', title: 'Frequency Separation & Export', dur: '22m', notes: 'Clean masking, lighting balance, and web optimization.' }] }] },
-      { id: 'pkg_plus', name: 'PREMIUM PLUS', price: 7000, duration: 'Lifetime Access', badge: 'Complete Career • Lifetime', featured: false, category: 'Website Development', instructor: 'Dhrubo Singha & Supravat Manna', banner: 'https://i.ibb.co/zWCCNr2R/file-00000000c1c89210b787d2bf90404b48.png', bannerLink: 'https://ibb.co/Ngff7sNj', description: 'Full stack creative, programming, freelancing, portfolio, Canva, and placement support with lifetime access.', features: ['Lifetime Access', 'Professional Video Editing', 'Graphic Design', 'Photo Editing', 'C Programming', 'Python Programming', 'Communication Skills', 'Website Development', 'Public Speaking', 'Freelancing', 'Portfolio Creation', 'Canva Design', 'Internal Placement Assistance'], modules: [{ title: 'Module 1: Programming & Web', lessons: [{ id: 'l7', title: 'C & Python Foundations', dur: '35m', notes: 'Variables, loops, functions, and problem-solving patterns.' }, { id: 'l8', title: 'Responsive Web Development', dur: '40m', notes: 'Semantic HTML, CSS Grid/Flexbox, and DOM scripting.' }] }, { title: 'Module 2: Freelancing & Career', lessons: [{ id: 'l9', title: 'Portfolio & Client Proposals', dur: '30m', notes: 'Case studies, pricing packages, and interview readiness.' }] }] }
+      { id: 'pkg_pro', name: 'PRO + NORMAL', displayPrice: 3000, price: 1500, duration: 'Lifetime Access', badge: 'Starter • Lifetime', featured: false, category: 'Normal Video Editing', instructor: 'Dhrubo Singha', banner: 'https://i.ibb.co/MxHmd9tv/file-00000000ede09210acc0a2a8251a1d27.png', bannerLink: 'https://ibb.co/VcGs63z1', description: 'Essential video editing skills for beginners with lifetime access.', features: ['Lifetime Access', 'Normal Video Editing'], modules: [{ title: 'Module 1: Editing Basics', lessons: [{ id: 'l1', title: 'Timeline Cuts & Transitions', dur: '18m', notes: 'Cut pacing, jump cuts, cross-dissolves, and 1080p export settings.' }, { id: 'l2', title: 'Audio Cleanup & Music', dur: '21m', notes: 'Voice leveling, noise reduction, and copyright-safe audio.' }] }] },
+      { id: 'pkg_prem', name: 'PREMIUM + ADVANCE', displayPrice: 6000, price: 3000, duration: 'Lifetime Access', badge: 'Most Popular • Lifetime', featured: true, category: 'Graphic Design', instructor: 'Dhrubo Singha & Supravat Manna', banner: 'https://i.ibb.co/Lz41BV52/file-00000000e5b092108059942045d69e6a.png', bannerLink: 'https://ibb.co/8DF9G1cS', description: 'Advanced editing, graphic design, photo editing, and communication mastery with lifetime access.', features: ['Lifetime Access', 'Advanced Video Editing', 'Graphic Design', 'Photo Editing', 'Communication Skills'], modules: [{ title: 'Module 1: Motion & Color', lessons: [{ id: 'l4', title: 'Color Grading & Keyframes', dur: '28m', notes: 'LUT workflows, curves, skin tones, and motion easing.' }, { id: 'l5', title: 'Social Campaign Design', dur: '25m', notes: 'Typography hierarchy, grid systems, and poster layout.' }] }, { title: 'Module 2: Photo Retouching', lessons: [{ id: 'l6', title: 'Frequency Separation & Export', dur: '22m', notes: 'Clean masking, lighting balance, and web optimization.' }] }] },
+      { id: 'pkg_plus', name: 'PREMIUM PLUS', displayPrice: 18000, price: 7000, duration: 'Lifetime Access', badge: 'Complete Career • Lifetime', featured: false, category: 'Website Development', instructor: 'Dhrubo Singha & Supravat Manna', banner: 'https://i.ibb.co/zWCCNr2R/file-00000000c1c89210b787d2bf90404b48.png', bannerLink: 'https://ibb.co/Ngff7sNj', description: 'Full stack creative, programming, freelancing, portfolio, Canva, and placement support with lifetime access.', features: ['Lifetime Access', 'Professional Video Editing', 'Graphic Design', 'Photo Editing', 'C Programming', 'Python Programming', 'Communication Skills', 'Website Development', 'Public Speaking', 'Freelancing', 'Portfolio Creation', 'Canva Design', 'Internal Placement Assistance'], modules: [{ title: 'Module 1: Programming & Web', lessons: [{ id: 'l7', title: 'C & Python Foundations', dur: '35m', notes: 'Variables, loops, functions, and problem-solving patterns.' }, { id: 'l8', title: 'Responsive Web Development', dur: '40m', notes: 'Semantic HTML, CSS Grid/Flexbox, and DOM scripting.' }] }, { title: 'Module 2: Freelancing & Career', lessons: [{ id: 'l9', title: 'Portfolio & Client Proposals', dur: '30m', notes: 'Case studies, pricing packages, and interview readiness.' }] }] }
     ],
     users: [
       { id: 'DSE2026001', name: 'Ananya Roy', email: 'student@dsevora.com', phone: '9876500001', role: 'student', category: 'School/College Student', state: 'West Bengal', city: 'Kolkata', address: 'Salt Lake, Kolkata, West Bengal', age: 21, dob: '2005-06-15', referralCode: 'DSEV-ANANYA', referredBy: '', active: true, passwordHash: '', createdAt: '2026-08-10' },
@@ -373,17 +378,59 @@ function seedDB() {
     settings: { referralRewardEnabled: true, referralRewardAmount: 250, referralTerms: 'Rewards apply after admin verification of completed enrollment.' },
     faqs: [
       { q: 'How do I access courses after enrolling?', a: 'Complete payment on the Enroll form, then log in with your credentials via Student Login. All packages include Lifetime Access.' },
-      { q: 'Can I upgrade my package later?', a: 'Yes. Go to Upgrade Package in your dashboard to request an upgrade for admin approval.' },
+      { q: 'How does the DS2027 coupon code work?', a: 'Enter coupon code DS2027 to apply 50% OFF and unlock the special offer prices (₹1,500, ₹3,000, and ₹7,000).' },
       { q: 'How are certificates verified?', a: 'Every certificate carries a unique ID and QR matrix verifiable on the Certificates page.' }
     ]
   };
 }
 let DB = null, session = null, currentPage = 'home', currentCat = 'All', dashTab = 'overview', adminTab = 'overview', activeCourseId = null, activeLessonId = null, quizTimer = null;
+let couponApplied = false, couponInputDraft = '';
+
+function getPkgDisplayPrice(pkg) {
+  const defaults = { pkg_pro: 3000, pkg_prem: 6000, pkg_plus: 18000 };
+  return Number(pkg.displayPrice ?? defaults[pkg.id] ?? pkg.price * 2);
+}
+function getPkgOfferPrice(pkg) {
+  return Number(pkg.price);
+}
+function getPkgActivePrice(pkg) {
+  return couponApplied ? getPkgOfferPrice(pkg) : getPkgDisplayPrice(pkg);
+}
+function applyCouponCode(rawVal) {
+  const code = String(rawVal || '').trim().toUpperCase();
+  couponInputDraft = code;
+  if (code === COUPON_CODE) {
+    couponApplied = true;
+    toast('Coupon DS2027 applied — 50% OFF unlocked!');
+  } else {
+    couponApplied = false;
+    toast('Invalid coupon code. Try DS2027 for 50% OFF.', 'error');
+  }
+  render();
+}
+function clearCouponCode() {
+  couponApplied = false;
+  couponInputDraft = '';
+  toast('Coupon removed.');
+  render();
+}
+function couponBarHTML() {
+  return `
+    <div class="coupon-bar">
+      <div style="font-weight:700; color:var(--primary-dark); font-size:0.92rem;">Have a Coupon?</div>
+      <input class="form-control" id="couponInput" value="${esc(couponInputDraft)}" placeholder="Enter Coupon Code (e.g. DS2027)" oninput="couponInputDraft = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCouponCode(this.value);}">
+      <button class="btn btn-primary btn-sm" type="button" onclick="applyCouponCode(document.getElementById('couponInput').value)">Apply</button>
+      ${couponApplied ? `<button class="btn btn-soft btn-sm" type="button" onclick="clearCouponCode()">Remove</button>` : ''}
+      ${couponApplied ? `<span class="badge">50% OFF Applied (DS2027)</span>` : `<span class="badge badge-gray">Standard Price Shown</span>`}
+    </div>
+  `;
+}
+
 async function initDB() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw) { try { DB = JSON.parse(raw); } catch (_) { DB = seedDB(); } } else { DB = seedDB(); }
   const adv = (DB.liveClasses || []).find(x => x.id === 'LC_SUB_2' || x.courseName === 'Advanced Video Editing');
-  if (adv) { adv.zoomLink = ADVANCED_VIDEO_EDITING_ZOOM; adv.datetime = '28/12/2026 সোমবার'; }
+  if (adv) { adv.zoomLink = ADVANCED_VIDEO_EDITING_ZOOM; adv.datetime = '28/12/2026 Monday'; }
   const defaults = { 'student@dsevora.com': 'password123', 'admin@dsevora.com': 'admin123', 'instructor@dsevora.com': 'inst123', 'dsevoracustomersupport@gmail.com': 'supp123' };
   for (const u of DB.users) { if (!u.passwordHash && defaults[u.email]) u.passwordHash = await sha256(defaults[u.email]); }
   saveDB();
@@ -434,7 +481,30 @@ function packageCardHTML(pkg) {
   const defaultBanners = { pkg_pro: { img: 'https://i.ibb.co/MxHmd9tv/file-00000000ede09210acc0a2a8251a1d27.png', link: 'https://ibb.co/VcGs63z1' }, pkg_prem: { img: 'https://i.ibb.co/Lz41BV52/file-00000000e5b092108059942045d69e6a.png', link: 'https://ibb.co/8DF9G1cS' }, pkg_plus: { img: 'https://i.ibb.co/zWCCNr2R/file-00000000c1c89210b787d2bf90404b48.png', link: 'https://ibb.co/Ngff7sNj' } };
   const bannerSrc = pkg.banner || defaultBanners[pkg.id]?.img || '';
   const bannerHref = pkg.bannerLink || defaultBanners[pkg.id]?.link || '#courses';
-  return `<div class="card pkg-card ${pkg.featured ? 'featured' : ''}"><div class="flex justify-between items-center"><span class="badge">${esc(pkg.badge || 'Course')}</span><span style="font-size:0.84rem; color:var(--primary-dark); font-weight:700;">Lifetime Access</span></div><h3 class="mt-2">${esc(pkg.name)}</h3><div class="pkg-price">₹${Number(pkg.price).toLocaleString('en-IN')}</div><p style="color:var(--muted); font-size:0.9rem;">${esc(pkg.description)}</p><div class="mt-1" style="font-size:0.83rem; color:var(--muted);"><strong>Mentor:</strong> ${esc(pkg.instructor)}</div><ul class="pkg-list">${(pkg.features || []).map(f => `<li><span style="color:var(--primary);font-weight:800;">✓</span><span>${esc(f)}</span></li>`).join('')}</ul>${bannerSrc ? `<a href="${esc(bannerHref)}" target="_blank" rel="noopener" class="pkg-banner-wrap mb-2"><img src="${esc(bannerSrc)}" alt="${esc(pkg.name)} Banner" class="pkg-banner"></a>` : ''}<div class="flex gap-1">${enrolled ? `<button class="btn btn-soft w-full" onclick="openCoursePlayer('${pkg.id}')">Continue Learning</button>` : `<button class="btn btn-primary w-full" onclick="openEnrollModal('${pkg.id}')">Enroll Now</button>`}<button class="btn btn-outline btn-sm" onclick="openPackageDetails('${pkg.id}')">Details</button></div></div>`;
+  const displayPrice = getPkgDisplayPrice(pkg);
+  const offerPrice = getPkgOfferPrice(pkg);
+  const activePrice = getPkgActivePrice(pkg);
+  return `
+    <div class="card pkg-card ${pkg.featured ? 'featured' : ''}">
+      <div class="flex justify-between items-center gap-1 flex-wrap">
+        <span class="badge">${esc(pkg.badge || 'Course')}</span>
+        ${couponApplied ? `<span class="badge badge-info">50% OFF</span>` : `<span style="font-size:0.84rem; color:var(--primary-dark); font-weight:700;">Lifetime Access</span>`}
+      </div>
+      <h3 class="mt-2">${esc(pkg.name)}</h3>
+      <div class="pkg-price-wrap">
+        <span class="pkg-price">₹${activePrice.toLocaleString('en-IN')}</span>
+        ${couponApplied ? `<span class="pkg-price-old">₹${displayPrice.toLocaleString('en-IN')}</span>` : ''}
+      </div>
+      <p style="color:var(--muted); font-size:0.9rem;">${esc(pkg.description)}</p>
+      <div class="mt-1" style="font-size:0.83rem; color:var(--muted);"><strong>Mentor:</strong> ${esc(pkg.instructor)}</div>
+      <ul class="pkg-list">${(pkg.features || []).map(f => `<li><span style="color:var(--primary);font-weight:800;">✓</span><span>${esc(f)}</span></li>`).join('')}</ul>
+      ${bannerSrc ? `<a href="${esc(bannerHref)}" target="_blank" rel="noopener" class="pkg-banner-wrap mb-2"><img src="${esc(bannerSrc)}" alt="${esc(pkg.name)} Banner" class="pkg-banner"></a>` : ''}
+      <div class="flex gap-1">
+        ${enrolled ? `<button class="btn btn-soft w-full" onclick="openCoursePlayer('${pkg.id}')">Continue Learning</button>` : `<button class="btn btn-primary w-full" onclick="openEnrollModal('${pkg.id}')">Enroll Now</button>`}
+        <button class="btn btn-outline btn-sm" onclick="openPackageDetails('${pkg.id}')">Details</button>
+      </div>
+    </div>
+  `;
 }
 function foundersSectionHTML() {
   const founders = DB.company.founders || [];
@@ -473,14 +543,43 @@ function viewHome() {
         </div>
       </div>
     </section>
-    <section><div class="container"><div class="section-header"><span class="badge">Featured Packages • Lifetime Access</span><h2>Choose Your Learning Path</h2><p>One-time payment with Lifetime Access, mentor guidance, and practical assignments.</p></div><div class="grid grid-3">${DB.packages.map(packageCardHTML).join('')}</div></div></section>
+    <section>
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Featured Packages • Lifetime Access</span>
+          <h2>Choose Your Learning Path</h2>
+          <p>One-time payment with Lifetime Access, mentor guidance, and practical assignments.</p>
+        </div>
+        ${couponBarHTML()}
+        <div class="grid grid-3">${DB.packages.map(packageCardHTML).join('')}</div>
+      </div>
+    </section>
     <section style="background:var(--primary-tint); border-top:1px solid var(--border); border-bottom:1px solid var(--border);"><div class="container"><div class="section-header"><span class="badge">Why Choose DSEVORA</span><h2>Built for Real Outcomes</h2></div><div class="grid grid-4"><div class="card"><h4>Lifetime Access</h4><p style="color:var(--muted);font-size:0.9rem;" class="mt-1">Every package stays in your account forever — revisit lessons anytime.</p></div><div class="card"><h4>Protected Course Player</h4><p style="color:var(--muted);font-size:0.9rem;" class="mt-1">Module notes, lesson tracking, progress bars, and quizzes in one place.</p></div><div class="card"><h4>Verified Credentials</h4><p style="color:var(--muted);font-size:0.9rem;" class="mt-1">Printable certificates with unique IDs and instant public QR verification.</p></div><div class="card"><h4>Referral & Support</h4><p style="color:var(--muted);font-size:0.9rem;" class="mt-1">Track referrals, upgrade packages, and raise tickets with clear status updates.</p></div></div></div></section>
     <section><div class="container"><div class="section-header"><span class="badge">Student Testimonials</span><h2>Approved Learner Feedback</h2></div><div class="grid grid-3">${approvedFb.map(f => `<div class="card"><div style="color:#eab308; font-weight:800;">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</div><p class="mt-1" style="font-size:0.92rem;">"${esc(f.comment)}"</p><div class="mt-2" style="font-weight:700; font-size:0.88rem;">${esc(f.name)} <span class="badge">${esc(f.course)}</span></div></div>`).join('')}</div><div class="text-center mt-3"><button class="btn btn-outline" onclick="openFeedbackModal()">Submit Student Feedback</button></div></div></section>
     <section style="background:var(--primary-tint); border-top:1px solid var(--border);"><div class="container" style="max-width:860px;"><div class="section-header"><span class="badge">FAQ</span><h2>Frequently Asked Questions</h2></div>${DB.faqs.map((item, idx) => `<div class="faq-item ${idx===0?'open':''}"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>${esc(item.q)}</span><span>+</span></button><div class="faq-a">${esc(item.a)}</div></div>`).join('')}</div></section>
   `;
 }
 function viewAbout() { const c = DB.company; return `<section><div class="container"><div class="section-header"><span class="badge">About DSEVORA</span><h2>${esc(c.name)} — ${esc(c.tagline)}</h2><p>${esc(c.intro)}</p></div><div class="grid grid-3"><div class="card"><h3>Mission</h3><p class="mt-1" style="color:var(--muted);">${esc(c.mission)}</p></div><div class="card"><h3>Vision</h3><p class="mt-1" style="color:var(--muted);">${esc(c.vision)}</p></div><div class="card"><h3>Teaching Methods</h3><p class="mt-1" style="color:var(--muted);">${esc(c.methods)}</p></div></div><div class="card mt-3"><h3>Achievements</h3><p class="mt-1" style="color:var(--primary-dark); font-weight:700;">${esc(c.achievements)}</p></div>${foundersSectionHTML()}<h3 class="mt-4 mb-2">Instructors</h3><div class="grid grid-2">${(c.instructors||[]).map(ins => `<div class="card"><div class="badge mb-1">${esc(ins.exp)}</div><h4>${esc(ins.name)}</h4><p style="color:var(--muted); font-size:0.9rem;">${esc(ins.role)}</p></div>`).join('')}</div></div></section>`; }
-function viewCourses() { const filtered = currentCat === 'All' ? DB.packages : DB.packages.filter(p => p.category === currentCat || (p.features||[]).some(f => f.toLowerCase().includes(currentCat.toLowerCase()))); return `<section><div class="container"><div class="section-header"><span class="badge">Courses & Categories • Lifetime Access</span><h2>Skill Packages & Learning Tracks</h2><p>Every package includes Lifetime Access. Filter by skill category or enroll directly.</p></div><div class="flex flex-wrap justify-center gap-1 mb-3"><button class="cat-pill ${currentCat==='All'?'active':''}" onclick="setCat('All')">All</button>${DB.categories.map(cat => `<button class="cat-pill ${currentCat===cat?'active':''}" onclick="setCat('${esc(cat)}')">${esc(cat)}</button>`).join('')}</div><div class="grid grid-3">${(filtered.length ? filtered : DB.packages).map(packageCardHTML).join('')}</div></div></section>`; }
+function viewCourses() {
+  const filtered = currentCat === 'All' ? DB.packages : DB.packages.filter(p => p.category === currentCat || (p.features||[]).some(f => f.toLowerCase().includes(currentCat.toLowerCase())));
+  return `
+    <section>
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Courses & Categories • Lifetime Access</span>
+          <h2>Skill Packages & Learning Tracks</h2>
+          <p>Every package includes Lifetime Access. Filter by skill category or apply coupon code DS2027 for 50% OFF.</p>
+        </div>
+        ${couponBarHTML()}
+        <div class="flex flex-wrap justify-center gap-1 mb-3">
+          <button class="cat-pill ${currentCat==='All'?'active':''}" onclick="setCat('All')">All</button>
+          ${DB.categories.map(cat => `<button class="cat-pill ${currentCat===cat?'active':''}" onclick="setCat('${esc(cat)}')">${esc(cat)}</button>`).join('')}
+        </div>
+        <div class="grid grid-3">${(filtered.length ? filtered : DB.packages).map(packageCardHTML).join('')}</div>
+      </div>
+    </section>
+  `;
+}
 function setCat(cat) { currentCat = cat; render(); }
 function joinZoomClass(id) { const lc = DB.liveClasses.find(x => x.id === id); const url = (lc?.zoomLink || '').trim(); if (!url) { toast(`Zoom link will be added soon for ${lc?.courseName || lc?.title || 'this class'}.`, 'warn'); return; } const win = window.open(url, '_blank', 'noopener,noreferrer'); if (!win) location.href = url; }
 function liveClassCardHTML(lc) {
@@ -509,7 +608,7 @@ function viewStudentDashboard() {
   else if (dashTab === 'quizzes') { body = `<div class="grid grid-2 mb-3">${SUBJECT_QUIZZES.map(q => `<div class="card"><span class="badge">${esc(q.badge)}</span><h3 class="mt-1">${esc(q.subject)}</h3><p style="color:var(--muted);font-size:0.88rem;">5 MCQ Questions • Total 10 Marks</p><button class="btn btn-primary btn-sm mt-2" onclick="openQuizModal('${q.id}')">Start Quiz</button></div>`).join('')}</div><div class="card"><h3>Quiz History</h3><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Score</th><th>%</th><th>Date</th></tr></thead><tbody>${myQuizRes.map(r => `<tr><td>${esc(r.subject || r.quizId)}</td><td>${r.score}/${r.total}</td><td>${r.pct}%</td><td>${esc(r.date)}</td></tr>`).join('') || '<tr><td colspan="4">No attempts yet.</td></tr>'}</tbody></table></div></div>`; }
   else if (dashTab === 'certs') { body = `<div class="card mb-3"><h3>Issue Certificate for Completed Course</h3><div class="flex flex-wrap gap-1 mt-2">${myEnr.map(e => { const pkg = DB.packages.find(p => p.id === e.packageId); return pkg ? `<button class="btn btn-primary btn-sm" onclick="claimCertificate('${pkg.id}')">Generate Certificate: ${esc(pkg.name)}</button>` : ''; }).join('') || '<span style="color:var(--muted);">Enroll in a package first.</span>'}</div></div><div class="grid grid-2">${myCerts.map(c => `<div class="cert-box"><div class="badge">CERTIFIED</div><h3 class="mt-1">${esc(c.studentName)}</h3><p style="font-size:0.9rem;">${esc(c.courseName)}</p><p style="font-size:0.8rem;color:var(--muted);">${esc(c.id)} • ${esc(c.issueDate)}</p><div class="mt-2">${qrSvg(c.id)}</div><button class="btn btn-outline btn-sm mt-2" onclick="openCertModal('${c.id}')">Print / View</button></div>`).join('')}</div>`; }
   else if (dashTab === 'referrals') { body = `<div class="card mb-3"><h3>Your Referral Link</h3><div class="flex gap-1 mt-2"><input class="form-control" readonly value="${esc(refLink)}"><button class="btn btn-primary" onclick="copyText('${esc(refLink)}')">Copy</button></div><p class="mt-2" style="font-size:0.86rem;color:var(--muted);">${esc(DB.settings.referralTerms)}</p></div><div class="card"><h3>Referral Log</h3><div class="table-wrap"><table><thead><tr><th>Referred</th><th>Status</th><th>Reward</th><th>Date</th></tr></thead><tbody>${myRefs.map(r => `<tr><td>${esc(r.referredName)}</td><td><span class="badge">${esc(r.status)}</span></td><td>₹${r.reward}</td><td>${esc(r.date)}</td></tr>`).join('') || '<tr><td colspan="4">No referrals yet.</td></tr>'}</tbody></table></div></div>`; }
-  else if (dashTab === 'upgrade') { body = `<div class="card mb-3"><h3>Request Package Upgrade</h3><form class="flex flex-wrap gap-1 mt-2" onsubmit="requestUpgrade(event)"><select class="form-control" name="targetPkg" style="max-width:300px;">${DB.packages.map(p => `<option value="${p.id}">${esc(p.name)} — ₹${p.price} (Lifetime Access)</option>`).join('')}</select><button class="btn btn-primary" type="submit">Request Upgrade</button></form></div><div class="card"><h3>Upgrade Requests</h3><div class="table-wrap"><table><thead><tr><th>Target</th><th>Status</th><th>Date</th></tr></thead><tbody>${myUpgrades.map(g => `<tr><td>${esc(g.targetPkg)}</td><td><span class="badge badge-warn">${esc(g.status)}</span></td><td>${esc(g.date)}</td></tr>`).join('') || '<tr><td colspan="3">No requests.</td></tr>'}</tbody></table></div></div>`; }
+  else if (dashTab === 'upgrade') { body = `<div class="card mb-3"><h3>Request Package Upgrade</h3><form class="flex flex-wrap gap-1 mt-2" onsubmit="requestUpgrade(event)"><select class="form-control" name="targetPkg" style="max-width:300px;">${DB.packages.map(p => `<option value="${p.id}">${esc(p.name)} — ₹${getPkgActivePrice(p).toLocaleString('en-IN')} (Lifetime Access)</option>`).join('')}</select><button class="btn btn-primary" type="submit">Request Upgrade</button></form></div><div class="card"><h3>Upgrade Requests</h3><div class="table-wrap"><table><thead><tr><th>Target</th><th>Status</th><th>Date</th></tr></thead><tbody>${myUpgrades.map(g => `<tr><td>${esc(g.targetPkg)}</td><td><span class="badge badge-warn">${esc(g.status)}</span></td><td>${esc(g.date)}</td></tr>`).join('') || '<tr><td colspan="3">No requests.</td></tr>'}</tbody></table></div></div>`; }
   else if (dashTab === 'tickets') { body = `<div class="card"><h3>My Support Tickets</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Subject</th><th>Status</th><th>Admin Reply</th></tr></thead><tbody>${myTickets.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.subject)}</td><td><span class="badge">${esc(t.status)}</span></td><td>${esc(t.reply||'—')}</td></tr>`).join('') || '<tr><td colspan="4">No tickets.</td></tr>'}</tbody></table></div></div>`; }
   else if (dashTab === 'leaderboard') { const rows = DB.users.filter(x => x.role === 'student').map(st => { const score = DB.quizResults.filter(r => r.userId === st.id).reduce((a, b) => a + b.score, 0); const certs = DB.certificates.filter(c => c.userId === st.id).length; return { name: st.name, id: st.id, score, certs }; }).sort((a,b) => b.score - a.score); body = `<div class="card"><h3>Student Leaderboard</h3><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Student</th><th>Quiz Points</th><th>Certificates</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>#${i+1}</td><td>${esc(r.name)}</td><td>${r.score}</td><td>${r.certs}</td></tr>`).join('')}</tbody></table></div></div>`; }
   else if (dashTab === 'profile') { body = `<form class="card" onsubmit="updateProfile(event)"><h3>Account Settings</h3><div class="grid grid-2 mt-2"><div class="form-group"><label class="form-label">Full Name</label><input class="form-control" name="name" value="${esc(u.name)}" required></div><div class="form-group"><label class="form-label">Mobile</label><input class="form-control" name="phone" value="${esc(u.phone)}" required></div><div class="form-group"><label class="form-label">Age</label><input type="number" class="form-control" name="age" value="${esc(u.age||'')}"></div><div class="form-group"><label class="form-label">Address</label><input class="form-control" name="address" value="${esc(u.address||'')}"></div><div class="form-group"><label class="form-label">State</label><input class="form-control" name="state" value="${esc(u.state)}"></div><div class="form-group"><label class="form-label">City</label><input class="form-control" name="city" value="${esc(u.city)}"></div></div><button class="btn btn-primary" type="submit">Save Profile</button></form>`; }
@@ -520,10 +619,10 @@ function viewAdminDashboard() {
   const tabs = [['overview', 'Stats'], ['enrollments', 'Enrollments'], ['students', 'Students'], ['packages', 'Courses'], ['live', 'Live Classes'], ['quizzes', 'Quizzes'], ['certs', 'Certificates'], ['upgrades', 'Upgrades'], ['feedback', 'Feedback'], ['tickets', 'Tickets'], ['company', 'Company & Settings']];
   let body = '';
   if (adminTab === 'overview') body = `<div class="grid grid-4"><div class="stat-card"><div class="stat-val">${DB.users.filter(x=>x.role==='student').length}</div><div class="stat-lbl">Students</div></div><div class="stat-card"><div class="stat-val">${DB.enrollments.length}</div><div class="stat-lbl">Enrollments</div></div><div class="stat-card"><div class="stat-val">${DB.enrollmentRequests.length}</div><div class="stat-lbl">Payment Requests</div></div><div class="stat-card"><div class="stat-val">${DB.tickets.filter(t=>t.status!=='Resolved').length}</div><div class="stat-lbl">Open Tickets</div></div></div>`;
-  else if (adminTab === 'enrollments') body = `<div class="card"><h3>Enrollment & QR Payment Requests</h3><div class="table-wrap mt-2"><table><thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Age</th><th>Address</th><th>Package</th><th>Amount</th><th>Status</th></tr></thead><tbody>${(DB.enrollmentRequests||[]).map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${esc(r.phone)}</td><td>${esc(r.age)}</td><td>${esc(r.address)}</td><td>${esc(r.packageName)}</td><td>₹${Number(r.amount).toLocaleString('en-IN')}</td><td><span class="badge badge-warn">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="8">No enrollment requests yet.</td></tr>'}</tbody></table></div></div>`;
+  else if (adminTab === 'enrollments') body = `<div class="card"><h3>Enrollment & QR Payment Requests</h3><div class="table-wrap mt-2"><table><thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Age</th><th>Address</th><th>Package</th><th>Coupon</th><th>Amount</th><th>Status</th></tr></thead><tbody>${(DB.enrollmentRequests||[]).map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${esc(r.phone)}</td><td>${esc(r.age)}</td><td>${esc(r.address)}</td><td>${esc(r.packageName)}</td><td>${esc(r.coupon||'—')}</td><td>₹${Number(r.amount).toLocaleString('en-IN')}</td><td><span class="badge badge-warn">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="9">No enrollment requests yet.</td></tr>'}</tbody></table></div></div>`;
   else if (adminTab === 'students') body = `<div class="card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>${DB.users.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${esc(x.role)}</td><td>${x.active?'Active':'Blocked'}</td><td><button class="btn btn-soft btn-sm" onclick="toggleUserActive('${x.id}')">Toggle</button></td></tr>`).join('')}</tbody></table></div></div>`;
-  else if (adminTab === 'packages') body = `<div class="card mb-3"><h3>Edit Package Prices (All Packages: Lifetime Access)</h3>${DB.packages.map(p => `<div class="flex justify-between items-center gap-2 mt-2"><strong>${esc(p.name)}</strong><div class="flex gap-1"><input type="number" class="form-control" id="price_${p.id}" value="${p.price}" style="width:130px;"><button class="btn btn-primary btn-sm" onclick="savePkgPrice('${p.id}')">Save</button></div></div>`).join('')}</div>`;
-  else if (adminTab === 'live') body = `<div class="grid grid-2 mb-3">${DB.liveClasses.map(lc => `<div class="card"><span class="badge">${esc(lc.courseName || 'Course')}</span><h4 class="mt-1">${esc(lc.title)}</h4><div class="form-group mt-2"><label class="form-label">Zoom Meeting Link</label><input class="form-control" id="zoom_${lc.id}" value="${esc(lc.zoomLink||'')}" placeholder="https://zoom.us/j/..."></div><div class="form-group"><label class="form-label">Schedule / Note</label><input class="form-control" id="dt_${lc.id}" value="${esc(lc.datetime||'')}" placeholder="e.g. 28/12/2026 সোমবার"></div><div class="flex gap-1 flex-wrap"><button class="btn btn-primary btn-sm" onclick="saveLiveZoom('${lc.id}')">Save Zoom Link</button><button class="btn btn-danger btn-sm" onclick="deleteLiveClass('${lc.id}')">Delete</button></div></div>`).join('')}</div><form class="card" onsubmit="addLiveClass(event)"><h3>Add Custom Subject Live Class</h3><div class="grid grid-2 mt-2"><input class="form-control" name="courseName" placeholder="Course / Subject (e.g. Excel)" required><input class="form-control" name="title" placeholder="Class Title" required><input class="form-control" name="instructor" placeholder="Instructor" required><input class="form-control" name="datetime" placeholder="28/12/2026 সোমবার" required><input class="form-control" name="zoomLink" placeholder="https://zoom.us/j/..." style="grid-column:span 2;"></div><button class="btn btn-primary btn-sm mt-2" type="submit">Add Class</button></form>`;
+  else if (adminTab === 'packages') body = `<div class="card mb-3"><h3>Edit Package Prices (All Packages: Lifetime Access)</h3>${DB.packages.map(p => `<div class="flex justify-between items-center gap-2 mt-2 flex-wrap"><strong>${esc(p.name)}</strong><div class="flex gap-1 flex-wrap"><input type="number" class="form-control" id="disp_${p.id}" value="${getPkgDisplayPrice(p)}" style="width:120px;" placeholder="Listed"><input type="number" class="form-control" id="price_${p.id}" value="${getPkgOfferPrice(p)}" style="width:120px;" placeholder="Offer"><button class="btn btn-primary btn-sm" onclick="savePkgPrice('${p.id}')">Save</button></div></div>`).join('')}</div>`;
+  else if (adminTab === 'live') body = `<div class="grid grid-2 mb-3">${DB.liveClasses.map(lc => `<div class="card"><span class="badge">${esc(lc.courseName || 'Course')}</span><h4 class="mt-1">${esc(lc.title)}</h4><div class="form-group mt-2"><label class="form-label">Zoom Meeting Link</label><input class="form-control" id="zoom_${lc.id}" value="${esc(lc.zoomLink||'')}" placeholder="https://zoom.us/j/..."></div><div class="form-group"><label class="form-label">Schedule / Note</label><input class="form-control" id="dt_${lc.id}" value="${esc(lc.datetime||'')}" placeholder="e.g. 28/12/2026 Monday"></div><div class="flex gap-1 flex-wrap"><button class="btn btn-primary btn-sm" onclick="saveLiveZoom('${lc.id}')">Save Zoom Link</button><button class="btn btn-danger btn-sm" onclick="deleteLiveClass('${lc.id}')">Delete</button></div></div>`).join('')}</div><form class="card" onsubmit="addLiveClass(event)"><h3>Add Custom Subject Live Class</h3><div class="grid grid-2 mt-2"><input class="form-control" name="courseName" placeholder="Course / Subject (e.g. Excel)" required><input class="form-control" name="title" placeholder="Class Title" required><input class="form-control" name="instructor" placeholder="Instructor" required><input class="form-control" name="datetime" placeholder="28/12/2026 Monday" required><input class="form-control" name="zoomLink" placeholder="https://zoom.us/j/..." style="grid-column:span 2;"></div><button class="btn btn-primary btn-sm mt-2" type="submit">Add Class</button></form>`;
   else if (adminTab === 'quizzes') body = `<div class="card"><h3>Subject Quizzes (10 Marks Each)</h3>${SUBJECT_QUIZZES.map(q=>`<div class="mt-2"><strong>${esc(q.subject)}</strong> — ${q.questions.length} MCQ questions (Total 10 marks)</div>`).join('')}</div>`;
   else if (adminTab === 'certs') body = `<div class="card"><div class="table-wrap"><table><thead><tr><th>Cert ID</th><th>Student</th><th>Course</th><th>Status</th><th>Action</th></tr></thead><tbody>${DB.certificates.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.studentName)}</td><td>${esc(c.courseName)}</td><td>${c.valid?'Valid':'Revoked'}</td><td><button class="btn btn-soft btn-sm" onclick="toggleCert('${c.id}')">Toggle</button></td></tr>`).join('')}</tbody></table></div></div>`;
   else if (adminTab === 'upgrades') body = `<div class="card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Student</th><th>Target</th><th>Status</th><th>Action</th></tr></thead><tbody>${DB.upgrades.map(g=>`<tr><td>${esc(g.id)}</td><td>${esc(g.userId)}</td><td>${esc(g.targetPkg)}</td><td>${esc(g.status)}</td><td><button class="btn btn-primary btn-sm" onclick="setUpgradeStatus('${g.id}','approved')">Approve</button> <button class="btn btn-danger btn-sm" onclick="setUpgradeStatus('${g.id}','rejected')">Reject</button></td></tr>`).join('')}</tbody></table></div></div>`;
@@ -536,9 +635,58 @@ function openAuthModal() { document.getElementById('modalRoot').innerHTML = `<di
 async function handleLogin(e) { e.preventDefault(); const fd = new FormData(e.target); const ident = fd.get('identifier').trim().toLowerCase(); const hash = await sha256(fd.get('password')); const u = DB.users.find(x => (x.email.toLowerCase() === ident || x.id.toLowerCase() === ident) && x.passwordHash === hash); if (!u) return toast('Invalid credentials.', 'error'); if (!u.active) return toast('Account is disabled.', 'error'); session = { userId: u.id, role: u.role }; sessionStorage.setItem('dsevora_sess', JSON.stringify(session)); if (fd.get('remember')) localStorage.setItem('dsevora_sess_rem', JSON.stringify(session)); closeModal(); toast(`Welcome back, ${u.name}!`); navigate(u.role === 'student' ? 'dashboard' : 'admin'); }
 function logout() { session = null; sessionStorage.removeItem('dsevora_sess'); localStorage.removeItem('dsevora_sess_rem'); toast('Logged out.'); navigate('home'); }
 function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
-function openEnrollModal(pkgId) { const pkg = DB.packages.find(p => p.id === pkgId); const u = currentUser(); document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">${esc(pkg.name)} • ₹${Number(pkg.price).toLocaleString('en-IN')} • Lifetime Access</span><h2 class="mt-1">Enroll Now</h2><p style="color:var(--muted);font-size:0.88rem;">Fill in your details and scan the QR code below to complete payment. After payment, your login will be enabled.</p><form class="mt-2" onsubmit="submitEnrollRequest(event, '${pkg.id}')"><div class="grid grid-2"><div class="form-group"><label class="form-label">Name *</label><input class="form-control" name="name" value="${esc(u?.name||'')}" required></div><div class="form-group"><label class="form-label">Email ID *</label><input type="email" class="form-control" name="email" value="${esc(u?.email||'')}" required></div><div class="form-group"><label class="form-label">Age *</label><input type="number" min="5" max="120" class="form-control" name="age" value="${esc(u?.age||'')}" required></div><div class="form-group"><label class="form-label">Mobile Number *</label><input type="tel" class="form-control" name="phone" value="${esc(u?.phone||'')}" required></div></div><div class="form-group"><label class="form-label">Address *</label><textarea class="form-control" name="address" style="min-height:66px;" required>${esc(u?.address||'')}</textarea></div><div class="card mb-2" style="background:var(--primary-tint);text-align:center;"><strong>Payment QR Code</strong><div class="qr-placeholder" id="paymentQrSlot">${PAYMENT_QR_IMAGE_URL ? `<img src="${esc(PAYMENT_QR_IMAGE_URL)}" alt="Payment QR Code">` : `<span>QR Code Slot Empty</span><span style="font-size:0.78rem;margin-top:0.25rem;">Set <code>PAYMENT_QR_IMAGE_URL</code> later</span>`}</div></div><button class="btn btn-primary w-full" type="submit">I Have Paid — Submit Enrollment</button></form></div></div>`; }
-function submitEnrollRequest(e, pkgId) { e.preventDefault(); const pkg = DB.packages.find(p => p.id === pkgId); const fd = new FormData(e.target); const req = { id: 'ENRREQ' + Date.now(), packageId: pkg.id, packageName: pkg.name, amount: pkg.price, name: fd.get('name').trim(), email: fd.get('email').trim(), age: Number(fd.get('age')), address: fd.get('address').trim(), phone: fd.get('phone').trim(), status: 'Payment Pending Verification', date: new Date().toISOString().slice(0,10) }; DB.enrollmentRequests.unshift(req); DB.payments.unshift({ id: 'PAY' + Date.now(), userId: currentUser()?.id || 'PENDING', packageId: pkg.id, amount: pkg.price, method: 'QR Payment (Pending)', status: 'Pending', date: req.date }); saveDB(); closeModal(); toast('Enrollment details saved! Please use Student Login after payment confirmation.'); }
-function openPackageDetails(pkgId) { const pkg = DB.packages.find(p => p.id === pkgId); document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">Lifetime Access</span><h2 class="mt-1">${esc(pkg.name)} — ₹${pkg.price}</h2><p style="color:var(--muted);">${esc(pkg.description)}</p><h4 class="mt-3 mb-1">Modules & Lessons</h4>${pkg.modules.map(m => `<div class="card mb-2"><strong>${esc(m.title)}</strong><ul style="padding-left:1.2rem;margin-top:0.35rem;">${m.lessons.map(l=>`<li>${esc(l.title)} (${esc(l.dur)})</li>`).join('')}</ul></div>`).join('')}<button class="btn btn-primary w-full" onclick="closeModal();openEnrollModal('${pkg.id}')">Enroll Now</button></div></div>`; }
+function openEnrollModal(pkgId) {
+  const pkg = DB.packages.find(p => p.id === pkgId);
+  const u = currentUser();
+  const displayPrice = getPkgDisplayPrice(pkg);
+  const activePrice = getPkgActivePrice(pkg);
+  document.getElementById('modalRoot').innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <span class="badge">${esc(pkg.name)} • ₹${activePrice.toLocaleString('en-IN')} ${couponApplied ? `(50% OFF from ₹${displayPrice.toLocaleString('en-IN')})` : ''} • Lifetime Access</span>
+        <h2 class="mt-1">Enroll Now</h2>
+        <p style="color:var(--muted);font-size:0.88rem;">Fill in your details, apply coupon code <strong>DS2027</strong> for 50% OFF if needed, and scan the QR code below to complete payment.</p>
+        <form class="mt-2" onsubmit="submitEnrollRequest(event, '${pkg.id}')">
+          <div class="form-group">
+            <label class="form-label">Coupon Code</label>
+            <div class="flex gap-1">
+              <input class="form-control" id="modalCouponInput" value="${esc(couponInputDraft)}" placeholder="Enter Coupon Code (DS2027)" style="text-transform:uppercase;">
+              <button class="btn btn-soft btn-sm" type="button" onclick="applyCouponCode(document.getElementById('modalCouponInput').value); openEnrollModal('${pkg.id}');">Apply</button>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group"><label class="form-label">Name *</label><input class="form-control" name="name" value="${esc(u?.name||'')}" required></div>
+            <div class="form-group"><label class="form-label">Email ID *</label><input type="email" class="form-control" name="email" value="${esc(u?.email||'')}" required></div>
+            <div class="form-group"><label class="form-label">Age *</label><input type="number" min="5" max="120" class="form-control" name="age" value="${esc(u?.age||'')}" required></div>
+            <div class="form-group"><label class="form-label">Mobile Number *</label><input type="tel" class="form-control" name="phone" value="${esc(u?.phone||'')}" required></div>
+          </div>
+          <div class="form-group"><label class="form-label">Address *</label><textarea class="form-control" name="address" style="min-height:66px;" required>${esc(u?.address||'')}</textarea></div>
+          <div class="card mb-2" style="background:var(--primary-tint);text-align:center;">
+            <strong>Payment QR Code (Payable: ₹${activePrice.toLocaleString('en-IN')})</strong>
+            <div class="qr-placeholder" id="paymentQrSlot">${PAYMENT_QR_IMAGE_URL ? `<img src="${esc(PAYMENT_QR_IMAGE_URL)}" alt="Payment QR Code">` : `<span>QR Code Slot Empty</span>`}</div>
+          </div>
+          <button class="btn btn-primary w-full" type="submit">I Have Paid — Submit Enrollment</button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+function submitEnrollRequest(e, pkgId) {
+  e.preventDefault();
+  const pkg = DB.packages.find(p => p.id === pkgId);
+  const fd = new FormData(e.target);
+  const amount = getPkgActivePrice(pkg);
+  const req = { id: 'ENRREQ' + Date.now(), packageId: pkg.id, packageName: pkg.name, coupon: couponApplied ? COUPON_CODE : '', amount, name: fd.get('name').trim(), email: fd.get('email').trim(), age: Number(fd.get('age')), address: fd.get('address').trim(), phone: fd.get('phone').trim(), status: 'Payment Pending Verification', date: new Date().toISOString().slice(0,10) };
+  DB.enrollmentRequests.unshift(req);
+  DB.payments.unshift({ id: 'PAY' + Date.now(), userId: currentUser()?.id || 'PENDING', packageId: pkg.id, amount, method: 'QR Payment (Pending)', status: 'Pending', date: req.date });
+  saveDB(); closeModal(); toast('Enrollment details saved! Please use Student Login after payment confirmation.');
+}
+function openPackageDetails(pkgId) {
+  const pkg = DB.packages.find(p => p.id === pkgId);
+  const activePrice = getPkgActivePrice(pkg);
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">Lifetime Access${couponApplied ? ' • 50% OFF' : ''}</span><h2 class="mt-1">${esc(pkg.name)} — ₹${activePrice.toLocaleString('en-IN')}</h2><p style="color:var(--muted);">${esc(pkg.description)}</p><h4 class="mt-3 mb-1">Modules & Lessons</h4>${pkg.modules.map(m => `<div class="card mb-2"><strong>${esc(m.title)}</strong><ul style="padding-left:1.2rem;margin-top:0.35rem;">${m.lessons.map(l=>`<li>${esc(l.title)} (${esc(l.dur)})</li>`).join('')}</ul></div>`).join('')}<button class="btn btn-primary w-full" onclick="closeModal();openEnrollModal('${pkg.id}')">Enroll Now</button></div></div>`;
+}
 function openCoursePlayer(pkgId) { const u = currentUser(); if (!u) return openAuthModal('login'); const enr = DB.enrollments.find(e => e.userId === u.id && e.packageId === pkgId); if (!enr) return toast('Enroll first to access protected lessons.', 'warn'); const pkg = DB.packages.find(p => p.id === pkgId); activeCourseId = pkgId; const allLessons = pkg.modules.flatMap(m => m.lessons); if (!activeLessonId || !allLessons.some(l => l.id === activeLessonId)) activeLessonId = allLessons[0]?.id; const lesson = allLessons.find(l => l.id === activeLessonId) || allLessons[0]; const idx = allLessons.findIndex(l => l.id === lesson.id); const done = enr.completedLessons.includes(lesson.id); const pct = Math.min(100, Math.round((enr.completedLessons.length / (allLessons.length || 1)) * 100)); document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:780px;"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">${esc(pkg.name)} • Lifetime Access • ${pct}%</span><h2 class="mt-1">${esc(lesson.title)}</h2><div class="progress-track mt-1 mb-2"><div class="progress-fill" style="width:${pct}%"></div></div><div class="card mb-2" style="background:var(--primary-tint);"><strong>Video Lesson Preview (${esc(lesson.dur)})</strong><p class="mt-1" style="color:var(--muted);">${esc(lesson.notes)}</p></div><div class="flex flex-wrap justify-between gap-1 mb-3"><button class="btn btn-outline btn-sm" ${idx<=0?'disabled':''} onclick="activeLessonId='${allLessons[Math.max(0,idx-1)].id}';openCoursePlayer('${pkgId}')">Previous</button><button class="btn btn-primary btn-sm" onclick="toggleLessonDone('${pkgId}','${lesson.id}')">${done?'Completed ✓':'Mark Complete'}</button><button class="btn btn-outline btn-sm" ${idx>=allLessons.length-1?'disabled':''} onclick="activeLessonId='${allLessons[Math.min(allLessons.length-1,idx+1)].id}';openCoursePlayer('${pkgId}')">Next</button></div><h4>Syllabus</h4><div class="flex flex-col gap-1 mt-1">${allLessons.map(l => `<button class="side-btn ${l.id===lesson.id?'active':''}" onclick="activeLessonId='${l.id}';openCoursePlayer('${pkgId}')">${enr.completedLessons.includes(l.id)?'✓':'○'} ${esc(l.title)}</button>`).join('')}</div></div></div>`; }
 function toggleLessonDone(pkgId, lessonId) { const u = currentUser(); const enr = DB.enrollments.find(e => e.userId === u.id && e.packageId === pkgId); if (!enr) return; const i = enr.completedLessons.indexOf(lessonId); if (i >= 0) enr.completedLessons.splice(i, 1); else enr.completedLessons.push(lessonId); saveDB(); openCoursePlayer(pkgId); render(); }
 function openQuizModal(quizId) { const qz = SUBJECT_QUIZZES.find(q => q.id === quizId) || DB.quizzes.find(q => q.id === quizId); if (!qz) return; clearInterval(quizTimer); let left = qz.durationSec || 300; const marksPerQ = qz.marksPerQ || 2; const totalMarks = qz.questions.length * marksPerQ; document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this){clearInterval(quizTimer);closeModal();}"><div class="modal"><button class="modal-close" onclick="clearInterval(quizTimer);closeModal()">&times;</button><div class="flex justify-between items-center gap-2 flex-wrap"><div><span class="badge">${esc(qz.subject || 'Quiz')} • ${totalMarks} Marks</span><h2 class="mt-1">${esc(qz.subject || qz.title)} Quiz</h2></div><span class="badge badge-warn" id="qTimer">${left}s</span></div><form id="quizForm" class="mt-2" onsubmit="submitQuiz(event,'${qz.id}')">${qz.questions.map((q, i) => `<div class="card mb-2"><strong>Q${i+1}. ${esc(q.q)} <span class="badge badge-gray" style="margin-left:0.35rem;">${marksPerQ}m</span></strong>${q.options.map(opt => `<label class="flex items-center gap-1 mt-1" style="font-size:0.9rem;"><input type="radio" name="q${i}" value="${esc(opt)}" required> ${esc(opt)}</label>`).join('')}</div>`).join('')}<button class="btn btn-primary w-full" type="submit">Submit Quiz (${totalMarks} Marks)</button></form></div></div>`; quizTimer = setInterval(() => { left--; const t = document.getElementById('qTimer'); if (t) t.textContent = left + 's'; if (left <= 0) { clearInterval(quizTimer); document.getElementById('quizForm')?.requestSubmit(); } }, 1000); }
@@ -551,7 +699,13 @@ function requestUpgrade(e) { e.preventDefault(); const u = currentUser(); const 
 function updateProfile(e) { e.preventDefault(); const u = currentUser(); const fd = new FormData(e.target); u.name = fd.get('name'); u.phone = fd.get('phone'); u.age = fd.get('age'); u.address = fd.get('address'); u.state = fd.get('state'); u.city = fd.get('city'); saveDB(); toast('Profile updated.'); render(); }
 function copyText(t) { navigator.clipboard?.writeText(t); toast('Copied to clipboard.'); }
 function toggleUserActive(id) { const x = DB.users.find(u=>u.id===id); if (x) x.active = !x.active; saveDB(); render(); }
-function savePkgPrice(id) { const p = DB.packages.find(x=>x.id===id); p.price = Number(document.getElementById('price_'+id).value)||p.price; saveDB(); toast('Price updated.'); }
+function savePkgPrice(id) {
+  const p = DB.packages.find(x=>x.id===id);
+  if (!p) return;
+  p.displayPrice = Number(document.getElementById('disp_'+id).value) || getPkgDisplayPrice(p);
+  p.price = Number(document.getElementById('price_'+id).value) || p.price;
+  saveDB(); toast('Price updated.'); render();
+}
 function saveLiveZoom(id) { const lc = DB.liveClasses.find(x => x.id === id); if (!lc) return; lc.zoomLink = (document.getElementById('zoom_' + id)?.value || '').trim(); lc.datetime = (document.getElementById('dt_' + id)?.value || lc.datetime).trim(); saveDB(); toast('Zoom link saved.'); render(); }
 function addLiveClass(e) { e.preventDefault(); const fd = new FormData(e.target); const courseName = (fd.get('courseName') || 'Course').trim(); DB.liveClasses.unshift({ id: 'LC' + Date.now(), courseName, title: fd.get('title'), instructor: fd.get('instructor'), datetime: fd.get('datetime'), desc: 'Scheduled Zoom live session.', zoomLink: (fd.get('zoomLink') || '').trim(), recording: '' }); saveDB(); toast('Live class added.'); render(); }
 function deleteLiveClass(id) { DB.liveClasses = DB.liveClasses.filter(x=>x.id!==id); saveDB(); render(); }
