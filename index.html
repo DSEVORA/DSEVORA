@@ -1,3 +1,4 @@
+ঠিক আছে বন্ধু, ইমেইলটা ছোট হাতের dsevoracustomersupport@gmail.com করে দিলাম, আর STORAGE_KEY আপডেট করে dsevora_lms_v10 করলাম যাতে পুরনো ইমেইল না থাকে। পাশাপাশি Live Classes (পাবলিক পেজ ও Student Dashboard-এর Live Classes) এবং Admin Panel-এ PRO + NORMAL, PREMIUM + ADVANCE, আর PREMIUM PLUS — এই তিনটে কোর্সের জন্যই আলাদা আলাদা Zoom লাইভ ক্লাসের অপশন বসিয়ে দিলাম। এখন লিঙ্কগুলো প্লেসহোল্ডার/Zoom লিঙ্ক হিসেবে রাখা আছে; তুমি লিঙ্ক দিলে সাথে সাথে ওখানে বসিয়ে দেওয়া যাবে।
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -338,7 +339,7 @@
 <div class="toast-wrap" id="toastRoot"></div>
 
 <script>
-const STORAGE_KEY = 'dsevora_lms_v8';
+const STORAGE_KEY = 'dsevora_lms_v10';
 const PAYMENT_QR_IMAGE_URL = 'https://i.ibb.co/XxHS1872/IMG-20261226-WA0007.jpg';
 
 async function sha256(text) {
@@ -364,7 +365,7 @@ function seedDB() {
       vision: 'Build an inclusive global EdTech hub connecting learners to sustainable freelance and career paths.',
       methods: 'Lifetime-access video modules, live interactive classes, PDF notes, timed quizzes, portfolio feedback, and dedicated support.',
       achievements: '12,400+ Enrolled Learners • Lifetime Access • 4.9/5 Rating • QR-Verified Certificates',
-      email: 'support@dsevora.com',
+      email: 'dsevoracustomersupport@gmail.com',
       phone: '+91 98765 43210',
       founders: [
         {
@@ -493,7 +494,7 @@ function seedDB() {
         passwordHash: '', createdAt: '2026-02-01'
       },
       {
-        id: 'SUP001', name: 'Neha Das', email: 'support@dsevora.com', phone: '9876500003',
+        id: 'SUP001', name: 'Neha Das', email: 'dsevoracustomersupport@gmail.com', phone: '9876500003',
         role: 'support_staff', category: 'Support Staff', state: 'Karnataka', city: 'Bengaluru',
         address: 'Bengaluru, Karnataka', age: 24,
         referralCode: 'DSEV-NEHA', referredBy: '', active: true,
@@ -505,8 +506,24 @@ function seedDB() {
     ],
     enrollmentRequests: [],
     liveClasses: [
-      { id: 'LC1', title: 'Short-Form Editing & Hook Retention', instructor: 'Dhrubo Singha', datetime: '2026-12-28 19:00', desc: 'Live breakdown of pacing, captions, and exports.', link: 'https://meet.google.com/new', recording: 'https://example.com/rec-1' },
-      { id: 'LC2', title: 'Affiliate & Digital Skill Roadmap', instructor: 'Supravat Manna', datetime: '2026-12-30 20:00', desc: 'Practical mentorship, positioning, and client proposals.', link: 'https://meet.google.com/new', recording: 'https://example.com/rec-2' }
+      {
+        id: 'LC_PRO', packageId: 'pkg_pro', courseName: 'PRO + NORMAL',
+        title: 'PRO + NORMAL — Zoom Live Class', instructor: 'Dhrubo Singha',
+        datetime: 'Link Pending — Update in Admin', desc: 'Dedicated Zoom meeting room for PRO + NORMAL students.',
+        zoomLink: '', recording: ''
+      },
+      {
+        id: 'LC_PREM', packageId: 'pkg_prem', courseName: 'PREMIUM + ADVANCE',
+        title: 'PREMIUM + ADVANCE — Zoom Live Class', instructor: 'Dhrubo Singha & Supravat Manna',
+        datetime: 'Link Pending — Update in Admin', desc: 'Dedicated Zoom meeting room for PREMIUM + ADVANCE students.',
+        zoomLink: '', recording: ''
+      },
+      {
+        id: 'LC_PLUS', packageId: 'pkg_plus', courseName: 'PREMIUM PLUS',
+        title: 'PREMIUM PLUS — Zoom Live Class', instructor: 'Dhrubo Singha & Supravat Manna',
+        datetime: 'Link Pending — Update in Admin', desc: 'Dedicated Zoom meeting room for PREMIUM PLUS students.',
+        zoomLink: '', recording: ''
+      }
     ],
     quizzes: [
       {
@@ -580,7 +597,7 @@ async function initDB() {
     'student@dsevora.com': 'password123',
     'admin@dsevora.com': 'admin123',
     'instructor@dsevora.com': 'inst123',
-    'support@dsevora.com': 'supp123'
+    'dsevoracustomersupport@gmail.com': 'supp123'
   };
   for (const u of DB.users) {
     if (!u.passwordHash && defaults[u.email]) {
@@ -900,26 +917,43 @@ function viewCourses() {
 
 function setCat(cat) { currentCat = cat; render(); }
 
+function liveClassCardHTML(lc) {
+  const hasZoom = Boolean(lc.zoomLink && lc.zoomLink.trim());
+  const zoomHref = hasZoom ? esc(lc.zoomLink.trim()) : '#live';
+  const zoomAction = hasZoom
+    ? `href="${zoomHref}" target="_blank" rel="noopener"`
+    : `href="#live" onclick="toast('Zoom link will be added soon for ${esc(lc.courseName || lc.title)}.', 'warn'); return false;"`;
+  const recAction = lc.recording && lc.recording.trim()
+    ? `<a class="btn btn-soft btn-sm" href="${esc(lc.recording.trim())}" target="_blank" rel="noopener">Recording</a>`
+    : `<button class="btn btn-soft btn-sm" type="button" onclick="toast('Recording not uploaded yet.', 'warn')">Recording</button>`;
+  return `
+    <div class="card">
+      <div class="flex justify-between items-center flex-wrap gap-1">
+        <span class="badge">${esc(lc.courseName || 'Course Live Class')}</span>
+        <span style="font-size:0.85rem;color:var(--muted);">${esc(lc.instructor)}</span>
+      </div>
+      <h3 class="mt-2">${esc(lc.title)}</h3>
+      <p class="mt-1" style="font-size:0.84rem;color:var(--primary-dark);font-weight:600;">${esc(lc.datetime)}</p>
+      <p class="mt-1" style="color:var(--muted);font-size:0.9rem;">${esc(lc.desc)}</p>
+      <div class="flex gap-1 mt-3 flex-wrap">
+        <a class="btn btn-primary btn-sm" ${zoomAction}>Join Zoom Class</a>
+        ${recAction}
+      </div>
+    </div>
+  `;
+}
+
 function viewLive() {
   return `
     <section>
       <div class="container">
         <div class="section-header">
-          <span class="badge">Live Classes</span>
-          <h2>Upcoming Sessions & Recordings</h2>
+          <span class="badge">Live Classes • Zoom</span>
+          <h2>Course-wise Zoom Live Classes</h2>
+          <p>Each package has its own dedicated Zoom live class option. Once Zoom links are attached, one click opens the meeting.</p>
         </div>
-        <div class="grid grid-2">
-          ${DB.liveClasses.map(lc => `
-            <div class="card">
-              <div class="flex justify-between items-center"><span class="badge">${esc(lc.datetime)}</span><span style="font-size:0.85rem;color:var(--muted);">${esc(lc.instructor)}</span></div>
-              <h3 class="mt-2">${esc(lc.title)}</h3>
-              <p class="mt-1" style="color:var(--muted);font-size:0.9rem;">${esc(lc.desc)}</p>
-              <div class="flex gap-1 mt-3">
-                <a class="btn btn-primary btn-sm" href="${esc(lc.link)}" target="_blank" rel="noopener">Join Class</a>
-                <a class="btn btn-soft btn-sm" href="${esc(lc.recording)}" target="_blank" rel="noopener">Recording</a>
-              </div>
-            </div>
-          `).join('')}
+        <div class="grid grid-3">
+          ${DB.liveClasses.map(liveClassCardHTML).join('')}
         </div>
       </div>
     </section>
@@ -1096,7 +1130,7 @@ function viewStudentDashboard() {
       return `<div class="card"><div class="badge mb-1">Lifetime Access</div><h3>${esc(pkg.name)}</h3><p style="color:var(--muted);font-size:0.9rem;">${esc(pkg.description)}</p><div class="progress-track mt-2"><div class="progress-fill" style="width:${pct}%"></div></div><div class="flex justify-between mt-2"><span class="badge">${pct}% Complete</span><button class="btn btn-primary btn-sm" onclick="openCoursePlayer('${pkg.id}')">Launch Player</button></div></div>`;
     }).join('') || '<div class="card">No courses enrolled yet.</div>'}</div>`;
   } else if (dashTab === 'live') {
-    body = `<div class="grid grid-2">${DB.liveClasses.map(lc => `<div class="card"><span class="badge">${esc(lc.datetime)}</span><h3 class="mt-1">${esc(lc.title)}</h3><p style="color:var(--muted);font-size:0.9rem;">${esc(lc.desc)}</p><a class="btn btn-primary btn-sm mt-2" href="${esc(lc.link)}" target="_blank">Join Class</a></div>`).join('')}</div>`;
+    body = `<div class="grid grid-2">${DB.liveClasses.map(liveClassCardHTML).join('')}</div>`;
   } else if (dashTab === 'quizzes') {
     body = `
       <div class="grid grid-2 mb-3">
@@ -1231,17 +1265,39 @@ function viewAdminDashboard() {
     `;
   } else if (adminTab === 'live') {
     body = `
-      <form class="card mb-3" onsubmit="addLiveClass(event)">
-        <h3>Add Live Class</h3>
+      <div class="grid grid-2 mb-3">
+        ${DB.liveClasses.map(lc => `
+          <div class="card">
+            <span class="badge">${esc(lc.courseName || 'Course')}</span>
+            <h4 class="mt-1">${esc(lc.title)}</h4>
+            <div class="form-group mt-2">
+              <label class="form-label">Zoom Meeting Link</label>
+              <input class="form-control" id="zoom_${lc.id}" value="${esc(lc.zoomLink||'')}" placeholder="https://zoom.us/j/...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Schedule / Note</label>
+              <input class="form-control" id="dt_${lc.id}" value="${esc(lc.datetime||'')}" placeholder="e.g. Sun 8:00 PM IST">
+            </div>
+            <div class="flex gap-1 flex-wrap">
+              <button class="btn btn-primary btn-sm" onclick="saveLiveZoom('${lc.id}')">Save Zoom Link</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteLiveClass('${lc.id}')">Delete</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <form class="card" onsubmit="addLiveClass(event)">
+        <h3>Add Extra Live Class</h3>
         <div class="grid grid-2 mt-2">
+          <select class="form-control" name="packageId">
+            ${DB.packages.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+          </select>
           <input class="form-control" name="title" placeholder="Class Title" required>
           <input class="form-control" name="instructor" placeholder="Instructor" required>
           <input class="form-control" name="datetime" placeholder="2026-12-29 19:00" required>
-          <input class="form-control" name="link" placeholder="https://meet.google.com/..." required>
+          <input class="form-control" name="zoomLink" placeholder="https://zoom.us/j/..." style="grid-column:span 2;">
         </div>
         <button class="btn btn-primary btn-sm mt-2" type="submit">Add Class</button>
       </form>
-      <div class="card">${DB.liveClasses.map(lc=>`<div class="flex justify-between items-center py-1" style="border-bottom:1px solid var(--border);"><span><strong>${esc(lc.title)}</strong> (${esc(lc.datetime)})</span><button class="btn btn-danger btn-sm" onclick="deleteLiveClass('${lc.id}')">Delete</button></div>`).join('')}</div>
     `;
   } else if (adminTab === 'quizzes') {
     body = `<div class="card"><h3>Quizzes (${DB.quizzes.length})</h3>${DB.quizzes.map(q=>`<div class="mt-2"><strong>${esc(q.title)}</strong> — ${q.questions.length} questions</div>`).join('')}</div>`;
@@ -1597,7 +1653,34 @@ function updateProfile(e) {
 function copyText(t) { navigator.clipboard?.writeText(t); toast('Copied to clipboard.'); }
 function toggleUserActive(id) { const x = DB.users.find(u=>u.id===id); if (x) x.active = !x.active; saveDB(); render(); }
 function savePkgPrice(id) { const p = DB.packages.find(x=>x.id===id); p.price = Number(document.getElementById('price_'+id).value)||p.price; saveDB(); toast('Price updated.'); }
-function addLiveClass(e) { e.preventDefault(); const fd = new FormData(e.target); DB.liveClasses.unshift({ id:'LC'+Date.now(), title:fd.get('title'), instructor:fd.get('instructor'), datetime:fd.get('datetime'), desc:'Scheduled live session.', link:fd.get('link'), recording:'#' }); saveDB(); render(); }
+function saveLiveZoom(id) {
+  const lc = DB.liveClasses.find(x => x.id === id);
+  if (!lc) return;
+  lc.zoomLink = (document.getElementById('zoom_' + id)?.value || '').trim();
+  lc.datetime = (document.getElementById('dt_' + id)?.value || lc.datetime).trim();
+  saveDB();
+  toast('Zoom link saved.');
+  render();
+}
+function addLiveClass(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const pkg = DB.packages.find(p => p.id === fd.get('packageId'));
+  DB.liveClasses.unshift({
+    id: 'LC' + Date.now(),
+    packageId: pkg?.id || '',
+    courseName: pkg?.name || 'Course',
+    title: fd.get('title'),
+    instructor: fd.get('instructor'),
+    datetime: fd.get('datetime'),
+    desc: 'Scheduled Zoom live session.',
+    zoomLink: (fd.get('zoomLink') || '').trim(),
+    recording: ''
+  });
+  saveDB();
+  toast('Live class added.');
+  render();
+}
 function deleteLiveClass(id) { DB.liveClasses = DB.liveClasses.filter(x=>x.id!==id); saveDB(); render(); }
 function toggleCert(id) { const c = DB.certificates.find(x=>x.id===id); if (c) c.valid = !c.valid; saveDB(); render(); }
 function setUpgradeStatus(id, st) { const g = DB.upgrades.find(x=>x.id===id); if (g) g.status = st; saveDB(); render(); }
