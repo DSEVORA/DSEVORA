@@ -109,8 +109,8 @@
   .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; }
   .brand span { background: linear-gradient(135deg, var(--primary-dark), var(--primary-bright)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .brand-logo { width: 40px; height: 40px; border-radius: 11px; object-fit: cover; border: 1px solid var(--border); background: #fff; flex-shrink: 0; }
-  .nav-links { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
-  .nav-link { padding: 0.42rem 0.68rem; border-radius: 999px; font-size: 0.88rem; font-weight: 500; color: var(--muted); }
+  .nav-links { display: flex; align-items: center; gap: 0.15rem; flex-wrap: wrap; }
+  .nav-link { padding: 0.4rem 0.62rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500; color: var(--muted); }
   .nav-link:hover, .nav-link.active { background: var(--primary-soft); color: var(--primary-dark); font-weight: 700; }
   .nav-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
   .hamburger { display: none; padding: 0.5rem; border-radius: 10px; background: var(--primary-soft); color: var(--primary-dark); }
@@ -244,7 +244,7 @@
     .hero-grid, .dash-grid { grid-template-columns: 1fr; }
     .sidebar { position: static; }
   }
-  @media (max-width: 860px) {
+  @media (max-width: 980px) {
     .nav-links, .nav-actions { display: none; }
     .hamburger { display: inline-flex; }
     .grid-3, .grid-2 { grid-template-columns: 1fr; }
@@ -269,6 +269,8 @@
       <a href="#home" class="nav-link active" data-page="home" onclick="navigate('home'); return false;">Home</a>
       <a href="#about" class="nav-link" data-page="about" onclick="navigate('about'); return false;">About Us</a>
       <a href="#courses" class="nav-link" data-page="courses" onclick="navigate('courses'); return false;">Courses</a>
+      <a href="#materials" class="nav-link" data-page="materials" onclick="navigate('materials'); return false;">Study Materials</a>
+      <a href="#quiz" class="nav-link" data-page="quiz" onclick="navigate('quiz'); return false;">Quiz</a>
       <a href="#live" class="nav-link" data-page="live" onclick="navigate('live'); return false;">Live Classes</a>
       <a href="#freelancing" class="nav-link" data-page="freelancing" onclick="navigate('freelancing'); return false;">Freelancing</a>
       <a href="#certificates" class="nav-link" data-page="certificates" onclick="navigate('certificates'); return false;">Certificates</a>
@@ -285,6 +287,8 @@
     <a href="#home" class="nav-link" onclick="navigate('home'); toggleMobileMenu(); return false;">Home</a>
     <a href="#about" class="nav-link" onclick="navigate('about'); toggleMobileMenu(); return false;">About Us</a>
     <a href="#courses" class="nav-link" onclick="navigate('courses'); toggleMobileMenu(); return false;">Courses</a>
+    <a href="#materials" class="nav-link" onclick="navigate('materials'); toggleMobileMenu(); return false;">Study Materials</a>
+    <a href="#quiz" class="nav-link" onclick="navigate('quiz'); toggleMobileMenu(); return false;">Quiz</a>
     <a href="#live" class="nav-link" onclick="navigate('live'); toggleMobileMenu(); return false;">Live Classes</a>
     <a href="#freelancing" class="nav-link" onclick="navigate('freelancing'); toggleMobileMenu(); return false;">Freelancing</a>
     <a href="#certificates" class="nav-link" onclick="navigate('certificates'); toggleMobileMenu(); return false;">Certificates</a>
@@ -311,6 +315,8 @@
           <a href="#home" onclick="navigate('home'); return false;">Home</a>
           <a href="#about" onclick="navigate('about'); return false;">About Us</a>
           <a href="#courses" onclick="navigate('courses'); return false;">Courses</a>
+          <a href="#materials" onclick="navigate('materials'); return false;">Study Materials</a>
+          <a href="#quiz" onclick="navigate('quiz'); return false;">Quiz</a>
           <a href="#live" onclick="navigate('live'); return false;">Live Classes</a>
         </div>
       </div>
@@ -338,9 +344,111 @@
 <div class="toast-wrap" id="toastRoot"></div>
 
 <script>
-const STORAGE_KEY = 'dsevora_lms_v14';
+const STORAGE_KEY = 'dsevora_lms_v15';
 const PAYMENT_QR_IMAGE_URL = 'https://i.ibb.co/XxHS1872/IMG-20261226-WA0007.jpg';
 const ADVANCED_VIDEO_EDITING_ZOOM = 'https://us05web.zoom.us/j/84317751730?pwd=Z4fa3HRirSnIUI1k6qGORelDJzjLhP.1';
+
+const SUBJECT_QUIZZES = [
+  {
+    id: 'QZ_VE',
+    subject: 'Video Editing',
+    badge: 'Editing • 10 Marks',
+    desc: 'Cuts, frame rates, color grading, audio levels & export.',
+    durationSec: 300,
+    marksPerQ: 2,
+    questions: [
+      { q: 'Which frame rate is standard for smooth vertical reels?', options: ['12 fps', '30 or 60 fps', '8 fps', '120 fps'], ans: '30 or 60 fps' },
+      { q: 'What is the main purpose of a J-cut in editing?', options: ['Delete video', 'Audio starts before video cut', 'Export as PNG', 'Invert colors'], ans: 'Audio starts before video cut' },
+      { q: 'Where should dialogue loudness roughly sit for web video?', options: ['-14 LUFS', '+12 LUFS', '-60 LUFS', '0 dBFS peak'], ans: '-14 LUFS' },
+      { q: 'Which tool smoothly animates position or scale over time?', options: ['Keyframes', 'Crop border', 'Mute track', 'Rename bin'], ans: 'Keyframes' },
+      { q: 'Which codec is widely compatible for MP4 web delivery?', options: ['H.264', 'RAW BMP', 'WAV', 'TGA'], ans: 'H.264' }
+    ]
+  },
+  {
+    id: 'QZ_GD',
+    subject: 'Graphic Design',
+    badge: 'Design • 10 Marks',
+    desc: 'Color theory, typography, contrast, grids & poster layout.',
+    durationSec: 300,
+    marksPerQ: 2,
+    questions: [
+      { q: 'Which color model is standard for print posters?', options: ['CMYK', 'HEX only', 'RGB additive', 'LAB noise'], ans: 'CMYK' },
+      { q: 'What does visual hierarchy help a viewer do?', options: ['Scan headline to CTA', 'Hide text', 'Increase file size', 'Disable fonts'], ans: 'Scan headline to CTA' },
+      { q: 'Which typography pairing usually works best?', options: ['Display + clean sans/serif', '5 script fonts', 'All caps 8px', 'Random outlines'], ans: 'Display + clean sans/serif' },
+      { q: 'What is kerning in typography?', options: ['Spacing between two letters', 'Image blur', 'Canvas zoom', 'Layer lock'], ans: 'Spacing between two letters' },
+      { q: 'Why leave whitespace in a layout?', options: ['Breathing room & focus', 'Fill with borders', 'Lower DPI', 'Crop logos'], ans: 'Breathing room & focus' }
+    ]
+  },
+  {
+    id: 'QZ_WD',
+    subject: 'Website Development',
+    badge: 'Web • 10 Marks',
+    desc: 'HTML semantics, CSS layout, DOM events & responsiveness.',
+    durationSec: 300,
+    marksPerQ: 2,
+    questions: [
+      { q: 'Which HTML element represents main navigation links?', options: ['<nav>', '<marquee>', '<hr>', '<br>'], ans: '<nav>' },
+      { q: 'Which CSS property enables 1D row/column alignment?', options: ['display: flex', 'z-index', 'float-clear', 'text-wrap'], ans: 'display: flex' },
+      { q: 'Which method attaches an event listener in JS?', options: ['addEventListener', 'appendStyle', 'parseInt', 'clearRect'], ans: 'addEventListener' },
+      { q: 'What does a media query primarily support?', options: ['Responsive breakpoints', 'SQL joins', 'DNS routing', 'ZIP compression'], ans: 'Responsive breakpoints' },
+      { q: 'Where does localStorage persist data?', options: ['Browser storage', 'CSS stylesheet', 'Image EXIF', 'HTTP header'], ans: 'Browser storage' }
+    ]
+  },
+  {
+    id: 'QZ_C',
+    subject: 'C Programming',
+    badge: 'Coding • 10 Marks',
+    desc: 'Syntax, pointers, memory, loops & standard C behavior.',
+    durationSec: 300,
+    marksPerQ: 2,
+    questions: [
+      { q: 'Which function is the standard entry point of a C program?', options: ['main()', 'start()', 'init()', 'run()'], ans: 'main()' },
+      { q: 'Which operator gives the memory address of a variable?', options: ['&', '*', '%', '::'], ans: '&' },
+      { q: 'Which header declares printf() and scanf()?', options: ['<stdio.h>', '<math.h>', '<string.h>', '<ctype.h>'], ans: '<stdio.h>' },
+      { q: 'Which loop guarantees at least one execution?', options: ['do-while', 'for', 'while', 'switch'], ans: 'do-while' },
+      { q: 'How are C strings terminated in memory?', options: ["Null character '\\0'", 'Space character', 'Newline only', 'Comma'], ans: "Null character '\\0'" }
+    ]
+  },
+  {
+    id: 'QZ_PY',
+    subject: 'Python Programming',
+    badge: 'Python • 10 Marks',
+    desc: 'Data types, lists, dicts, functions & Pythonic syntax.',
+    durationSec: 300,
+    marksPerQ: 2,
+    questions: [
+      { q: 'Which data type is immutable in Python?', options: ['tuple', 'list', 'dict', 'set'], ans: 'tuple' },
+      { q: 'How do you define a function in Python?', options: ['def name():', 'function name()', 'fn name[]', 'create name'], ans: 'def name():' },
+      { q: 'What does len([1, 2, 3]) return?', options: ['3', '2', '4', 'Error'], ans: '3' },
+      { q: 'Which structure stores key-value pairs?', options: ['dict', 'int', 'bool', 'range'], ans: 'dict' },
+      { q: 'What does slicing text[::-1] do?', options: ['Reverses the string', 'Deletes vowels', 'Uppercases text', 'Counts words'], ans: 'Reverses the string' }
+    ]
+  },
+  {
+    id: 'QZ_CS',
+    subject: 'Communication Skills',
+    badge: 'Soft Skills • 10 Marks',
+    desc: 'Clarity, active listening, tone, structure & interviews.',
+    durationSec: 300,
+    marksPerQ: 2,
+    questions: [
+      { q: 'What is a key habit of active listening?', options: ['Paraphrasing & no interrupt', 'Checking phone', 'Planning rebuttal', 'Speaking louder'], ans: 'Paraphrasing & no interrupt' },
+      { q: 'Which structure works well for STAR interview answers?', options: ['Situation, Task, Action, Result', 'Syntax, Tag, Array, Run', 'Speed, Tone, Angle, Rate', 'Slide, Title, Audit, Review'], ans: 'Situation, Task, Action, Result' },
+      { q: 'What improves professional email clarity?', options: ['Clear subject & bullet ask', 'All caps text', 'No greeting', 'Vague attachments'], ans: 'Clear subject & bullet ask' },
+      { q: 'What helps reduce filler words while speaking?', options: ['Short intentional pauses', 'Talking faster', 'Reading verbatim', 'Avoiding eye contact'], ans: 'Short intentional pauses' },
+      { q: 'How should you handle constructive feedback?', options: ['Acknowledge & ask clarifying Qs', 'Defend immediately', 'Ignore notes', 'Change topic'], ans: 'Acknowledge & ask clarifying Qs' }
+    ]
+  }
+];
+
+const STUDY_MATERIALS_PLACEHOLDER = [
+  { subject: 'Video Editing', note: 'Google Drive PDF link will be added soon.' },
+  { subject: 'Graphic Design', note: 'Google Drive PDF link will be added soon.' },
+  { subject: 'Website Development', note: 'Google Drive PDF link will be added soon.' },
+  { subject: 'C Programming', note: 'Google Drive PDF link will be added soon.' },
+  { subject: 'Python Programming', note: 'Google Drive PDF link will be added soon.' },
+  { subject: 'Communication Skills', note: 'Google Drive PDF link will be added soon.' }
+];
 
 async function sha256(text) {
   try {
@@ -538,18 +646,9 @@ function seedDB() {
     ],
     enrollmentRequests: [],
     liveClasses: defaultLiveClasses(),
-    quizzes: [
-      {
-        id: 'QZ1', title: 'Digital Skills & Editing Assessment', packageId: 'pkg_pro', durationSec: 180, marksPerQ: 20,
-        questions: [
-          { type: 'mcq', q: 'Which frame rate is standard for smooth vertical reels?', options: ['12 fps', '30 or 60 fps', '8 fps', '120 fps'], ans: '30 or 60 fps' },
-          { type: 'tf', q: 'Contrast and typography hierarchy improve readability.', options: ['True', 'False'], ans: 'True' },
-          { type: 'mcq', q: 'What protects student passwords in a secure system?', options: ['Plain text', 'Salted hashing', 'URL params', 'Comments'], ans: 'Salted hashing' }
-        ]
-      }
-    ],
+    quizzes: SUBJECT_QUIZZES,
     quizResults: [
-      { id: 'QR1', userId: 'DSE2026001', quizId: 'QZ1', score: 40, total: 60, pct: 67, date: '2026-10-15' }
+      { id: 'QR1', userId: 'DSE2026001', quizId: 'QZ_VE', subject: 'Video Editing', score: 8, total: 10, pct: 80, date: '2026-10-15' }
     ],
     certificates: [
       { id: 'CERT-DSE-2026-8841', userId: 'DSE2026001', studentName: 'Ananya Roy', courseName: 'PRO + NORMAL', issueDate: '2026-10-20', instructor: 'Dhrubo Singha', valid: true }
@@ -696,6 +795,8 @@ function render() {
   if (currentPage === 'home') root.innerHTML = viewHome();
   else if (currentPage === 'about') root.innerHTML = viewAbout();
   else if (currentPage === 'courses') root.innerHTML = viewCourses();
+  else if (currentPage === 'materials') root.innerHTML = viewStudyMaterials();
+  else if (currentPage === 'quiz') root.innerHTML = viewQuizHub();
   else if (currentPage === 'live') root.innerHTML = viewLive();
   else if (currentPage === 'freelancing') root.innerHTML = viewFreelancing();
   else if (currentPage === 'certificates') root.innerHTML = viewCertificatesPage();
@@ -703,6 +804,63 @@ function render() {
   else if (currentPage === 'dashboard') root.innerHTML = viewStudentDashboard();
   else if (currentPage === 'admin') root.innerHTML = viewAdminDashboard();
   else root.innerHTML = viewHome();
+}
+
+function viewStudyMaterials() {
+  return `
+    <section>
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">PDF Notes • Coming Soon</span>
+          <h2>Study Materials</h2>
+          <p>Google Drive PDF links will be added here soon. For now, this section is reserved as a placeholder.</p>
+        </div>
+        <div class="grid grid-3">
+          ${STUDY_MATERIALS_PLACEHOLDER.map(m => `
+            <div class="card">
+              <span class="badge badge-gray">PDF Placeholder</span>
+              <h3 class="mt-2">${esc(m.subject)}</h3>
+              <p class="mt-1" style="color:var(--muted); font-size:0.9rem;">${esc(m.note)}</p>
+              <button class="btn btn-soft btn-sm mt-3" type="button" onclick="toast('${esc(m.subject)} PDF link will be added soon.', 'warn')">Drive Link Pending</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function viewQuizHub() {
+  const u = currentUser();
+  const myScores = u ? DB.quizResults.filter(r => r.userId === u.id) : [];
+  return `
+    <section>
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Objective MCQ • 10 Marks Each</span>
+          <h2>Subject-wise Quizzes</h2>
+          <p>5 objective questions per subject, 2 marks each (Total 10 marks). Pick any box below to start.</p>
+        </div>
+        <div class="grid grid-3">
+          ${SUBJECT_QUIZZES.map(q => {
+            const best = myScores.filter(r => r.quizId === q.id).reduce((m, r) => Math.max(m, r.score), null);
+            return `
+              <div class="card pkg-card">
+                <div class="flex justify-between items-center">
+                  <span class="badge">${esc(q.badge)}</span>
+                  ${best !== null ? `<span class="badge badge-info">Best: ${best}/10</span>` : ''}
+                </div>
+                <h3 class="mt-2">${esc(q.subject)}</h3>
+                <p class="mt-1" style="color:var(--muted); font-size:0.9rem; flex:1;">${esc(q.desc)}</p>
+                <div class="mt-2" style="font-size:0.83rem; color:var(--muted);">5 MCQ Questions • 2 Marks each • Total 10 Marks</div>
+                <button class="btn btn-primary w-full mt-3" onclick="openQuizModal('${q.id}')">Start 10-Mark Quiz</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </section>
+  `;
 }
 
 function packageCardHTML(pkg) {
@@ -1115,7 +1273,7 @@ function viewStudentDashboard() {
 
   const tabs = [
     ['overview', 'Overview'], ['courses', 'Enrolled Courses'], ['live', 'Live Classes'],
-    ['quizzes', 'Quizzes'], ['certs', 'Certificates'], ['referrals', 'Referrals'],
+    ['quizzes', 'Quizzes (10M)'], ['certs', 'Certificates'], ['referrals', 'Referrals'],
     ['upgrade', 'Upgrade Package'], ['tickets', 'Support Tickets'], ['leaderboard', 'Leaderboard'], ['profile', 'Profile Settings']
   ];
 
@@ -1164,9 +1322,9 @@ function viewStudentDashboard() {
   } else if (dashTab === 'quizzes') {
     body = `
       <div class="grid grid-2 mb-3">
-        ${DB.quizzes.map(q => `<div class="card"><h3>${esc(q.title)}</h3><p style="color:var(--muted);font-size:0.88rem;">${q.questions.length} Questions • ${Math.round(q.durationSec/60)} min</p><button class="btn btn-primary btn-sm mt-2" onclick="openQuizModal('${q.id}')">Start Quiz</button></div>`).join('')}
+        ${SUBJECT_QUIZZES.map(q => `<div class="card"><span class="badge">${esc(q.badge)}</span><h3 class="mt-1">${esc(q.subject)}</h3><p style="color:var(--muted);font-size:0.88rem;">5 MCQ Questions • Total 10 Marks</p><button class="btn btn-primary btn-sm mt-2" onclick="openQuizModal('${q.id}')">Start Quiz</button></div>`).join('')}
       </div>
-      <div class="card"><h3>Quiz History</h3><div class="table-wrap"><table><thead><tr><th>Quiz</th><th>Score</th><th>%</th><th>Date</th></tr></thead><tbody>${myQuizRes.map(r => `<tr><td>${esc(r.quizId)}</td><td>${r.score}/${r.total}</td><td>${r.pct}%</td><td>${esc(r.date)}</td></tr>`).join('') || '<tr><td colspan="4">No attempts yet.</td></tr>'}</tbody></table></div></div>
+      <div class="card"><h3>Quiz History</h3><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Score</th><th>%</th><th>Date</th></tr></thead><tbody>${myQuizRes.map(r => `<tr><td>${esc(r.subject || r.quizId)}</td><td>${r.score}/${r.total}</td><td>${r.pct}%</td><td>${esc(r.date)}</td></tr>`).join('') || '<tr><td colspan="4">No attempts yet.</td></tr>'}</tbody></table></div></div>
     `;
   } else if (dashTab === 'certs') {
     body = `
@@ -1328,7 +1486,7 @@ function viewAdminDashboard() {
       </form>
     `;
   } else if (adminTab === 'quizzes') {
-    body = `<div class="card"><h3>Quizzes (${DB.quizzes.length})</h3>${DB.quizzes.map(q=>`<div class="mt-2"><strong>${esc(q.title)}</strong> — ${q.questions.length} questions</div>`).join('')}</div>`;
+    body = `<div class="card"><h3>Subject Quizzes (10 Marks Each)</h3>${SUBJECT_QUIZZES.map(q=>`<div class="mt-2"><strong>${esc(q.subject)}</strong> — ${q.questions.length} MCQ questions (Total 10 marks)</div>`).join('')}</div>`;
   } else if (adminTab === 'certs') {
     body = `<div class="card"><div class="table-wrap"><table><thead><tr><th>Cert ID</th><th>Student</th><th>Course</th><th>Status</th><th>Action</th></tr></thead><tbody>${DB.certificates.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.studentName)}</td><td>${esc(c.courseName)}</td><td>${c.valid?'Valid':'Revoked'}</td><td><button class="btn btn-soft btn-sm" onclick="toggleCert('${c.id}')">Toggle</button></td></tr>`).join('')}</tbody></table></div></div>`;
   } else if (adminTab === 'upgrades') {
@@ -1543,23 +1701,31 @@ function toggleLessonDone(pkgId, lessonId) {
 }
 
 function openQuizModal(quizId) {
-  const qz = DB.quizzes.find(q => q.id === quizId);
+  const qz = SUBJECT_QUIZZES.find(q => q.id === quizId) || DB.quizzes.find(q => q.id === quizId);
   if (!qz) return;
   clearInterval(quizTimer);
-  let left = qz.durationSec;
+  let left = qz.durationSec || 300;
+  const marksPerQ = qz.marksPerQ || 2;
+  const totalMarks = qz.questions.length * marksPerQ;
   document.getElementById('modalRoot').innerHTML = `
     <div class="modal-backdrop" onclick="if(event.target===this){clearInterval(quizTimer);closeModal();}">
       <div class="modal">
         <button class="modal-close" onclick="clearInterval(quizTimer);closeModal()">&times;</button>
-        <div class="flex justify-between items-center"><h2>${esc(qz.title)}</h2><span class="badge badge-warn" id="qTimer">${left}s</span></div>
+        <div class="flex justify-between items-center gap-2 flex-wrap">
+          <div>
+            <span class="badge">${esc(qz.subject || 'Quiz')} • ${totalMarks} Marks</span>
+            <h2 class="mt-1">${esc(qz.subject || qz.title)} Quiz</h2>
+          </div>
+          <span class="badge badge-warn" id="qTimer">${left}s</span>
+        </div>
         <form id="quizForm" class="mt-2" onsubmit="submitQuiz(event,'${qz.id}')">
           ${qz.questions.map((q, i) => `
             <div class="card mb-2">
-              <strong>Q${i+1}. ${esc(q.q)}</strong>
+              <strong>Q${i+1}. ${esc(q.q)} <span class="badge badge-gray" style="margin-left:0.35rem;">${marksPerQ}m</span></strong>
               ${q.options.map(opt => `<label class="flex items-center gap-1 mt-1" style="font-size:0.9rem;"><input type="radio" name="q${i}" value="${esc(opt)}" required> ${esc(opt)}</label>`).join('')}
             </div>
           `).join('')}
-          <button class="btn btn-primary w-full" type="submit">Submit Quiz</button>
+          <button class="btn btn-primary w-full" type="submit">Submit Quiz (${totalMarks} Marks)</button>
         </form>
       </div>
     </div>
@@ -1575,18 +1741,24 @@ function openQuizModal(quizId) {
 function submitQuiz(e, quizId) {
   e.preventDefault();
   clearInterval(quizTimer);
-  const qz = DB.quizzes.find(q => q.id === quizId);
+  const qz = SUBJECT_QUIZZES.find(q => q.id === quizId) || DB.quizzes.find(q => q.id === quizId);
   const fd = new FormData(e.target);
+  const marksPerQ = qz.marksPerQ || 2;
   let correct = 0;
   qz.questions.forEach((q, i) => { if (fd.get('q'+i) === q.ans) correct++; });
-  const total = qz.questions.length * qz.marksPerQ;
-  const score = correct * qz.marksPerQ;
+  const total = qz.questions.length * marksPerQ;
+  const score = correct * marksPerQ;
   const pct = Math.round((score / (total || 1)) * 100);
   const u = currentUser();
-  if (u) DB.quizResults.unshift({ id: 'QR'+Date.now(), userId: u.id, quizId, score, total, pct, date: new Date().toISOString().slice(0,10) });
-  saveDB();
+  if (u) {
+    DB.quizResults.unshift({
+      id: 'QR'+Date.now(), userId: u.id, quizId: qz.id,
+      subject: qz.subject || qz.title, score, total, pct, date: new Date().toISOString().slice(0,10)
+    });
+    saveDB();
+  }
   closeModal();
-  toast(`Quiz complete: ${score}/${total} (${pct}%)`);
+  toast(`${qz.subject || 'Quiz'}: ${score}/${total} (${pct}%)`);
   render();
 }
 
