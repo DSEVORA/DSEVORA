@@ -239,7 +239,7 @@
 <div id="modalRoot"></div>
 <div class="toast-wrap" id="toastRoot"></div>
 <script>
-const STORAGE_KEY = 'dsevora_lms_v28';
+const STORAGE_KEY = 'dsevora_lms_v34';
 const COUPON_CODE = 'DS2027';
 const PAYMENT_QR_IMAGE_URL = 'https://i.ibb.co/XxHS1872/IMG-20261226-WA0007.jpg';
 const GOV_APPROVED_CERT_URL = 'https://i.ibb.co/5Wbx7D2b/DOC-20261227-WA0004.jpg';
@@ -248,171 +248,53 @@ const ADVANCED_VIDEO_EDITING_ZOOM = 'https://us05web.zoom.us/j/84317751730?pwd=Z
 const SUPPORT_PHONE = '+91 70031 89327';
 const SUPPORT_WHATSAPP_URL = 'https://wa.me/917003189327';
 
-// Hardcoded ID + Password -> Profile mapping
 const ACCOUNT_CONFIG = [
   {
-    id: 'DSE2026004',
-    name: 'Sourav Manna',
-    email: 'souravofficial53@gmail.com',
-    password: 'souravofficial53@gmail.com',
-    phone: '',
-    role: 'student',
-    category: 'PRO PLUS',
-    enrolledPackageName: 'PRO PLUS',
-    profileOnly: true,
+    id: 'DSE2026004', name: 'Sourav Manna', email: 'souravofficial53@gmail.com', password: 'souravofficial53@gmail.com',
+    phone: '', role: 'student', category: 'PRO PLUS', enrolledPackageName: 'PRO PLUS', profileOnly: true,
     avatar: 'https://i.ibb.co/rJYVCRg/file-00000000a038921080a00f6d33499871.png',
-    weeklyIncome: '0000',
-    monthlyIncome: '0000',
-    lifetimeIncome: '0000',
-    state: 'West Bengal',
-    city: '',
-    address: '',
-    age: '',
+    weeklyIncome: '0000', monthlyIncome: '0000', lifetimeIncome: '0000', state: 'West Bengal',
     referralCode: 'DSEV-SOURAV',
     enrollments: [{ id: 'ENR004', packageId: 'pkg_pro', status: 'active', access: 'Lifetime Access', completedLessons: [], paidAmount: 1500, date: '2026-12-27' }],
-    certificates: [],
-    quizResults: []
+    certificates: [], quizResults: []
   },
   {
-    id: 'DSE2026005',
-    name: 'Dhrubo Singha',
-    email: 'dhrubo@dsevora.com',
-    password: 'dhrubo123',
-    phone: '7003189327',
-    role: 'student',
-    category: 'PREMIUM PLUS',
-    enrolledPackageName: 'PREMIUM PLUS',
-    profileOnly: true,
-    avatar: '',
-    weeklyIncome: '00',
-    monthlyIncome: '00',
-    lifetimeIncome: '00',
-    state: 'West Bengal',
-    city: 'Asansol',
-    address: 'Asansol, West Bengal',
-    age: 21,
-    referralCode: 'DSEV-DHRUBO-STU',
+    id: 'DSE2026005', name: 'Dhrubo Singha', email: 'dhrubo@dsevora.com', password: 'dhrubo123',
+    phone: '7003189327', role: 'student', category: 'PREMIUM PLUS', enrolledPackageName: 'PREMIUM PLUS', profileOnly: true,
+    avatar: '', weeklyIncome: '00', monthlyIncome: '00', lifetimeIncome: '00', state: 'West Bengal', city: 'Asansol',
+    address: 'Asansol, West Bengal', age: 21, referralCode: 'DSEV-DHRUBO-STU',
     enrollments: [{ id: 'ENR005', packageId: 'pkg_plus', status: 'active', access: 'Lifetime Access', completedLessons: ['l7'], paidAmount: 7000, date: '2026-12-27' }],
-    certificates: [],
-    quizResults: []
+    certificates: [], quizResults: []
   },
   {
-    id: 'DSE2026001',
-    name: 'Ananya Roy',
-    email: 'student@dsevora.com',
-    password: 'password123',
-    phone: '9876500001',
-    role: 'student',
-    category: 'School/College Student',
-    enrolledPackageName: 'PREMIUM + ADVANCE',
-    avatar: '',
-    weeklyIncome: '00',
-    monthlyIncome: '00',
-    lifetimeIncome: '00',
-    state: 'West Bengal',
-    city: 'Kolkata',
-    address: 'Salt Lake, Kolkata, West Bengal',
-    age: 21,
-    referralCode: 'DSEV-ANANYA',
+    id: 'DSE2026001', name: 'Ananya Roy', email: 'student@dsevora.com', password: 'password123',
+    phone: '9876500001', role: 'student', category: 'School/College Student', enrolledPackageName: 'PREMIUM + ADVANCE',
+    avatar: '', weeklyIncome: '00', monthlyIncome: '00', lifetimeIncome: '00', state: 'West Bengal', city: 'Kolkata',
+    address: 'Salt Lake, Kolkata, West Bengal', age: 21, referralCode: 'DSEV-ANANYA',
     enrollments: [{ id: 'ENR001', packageId: 'pkg_prem', status: 'active', access: 'Lifetime Access', completedLessons: ['l4'], paidAmount: 3000, date: '2026-09-01' }],
     certificates: [{ id: 'CERT-DSE-2026-8841', courseName: 'PRO + NORMAL', issueDate: '2026-10-20', instructor: 'Dhrubo Singha', valid: true }],
     quizResults: [{ id: 'QR1', quizId: 'QZ_VE', subject: 'Video Editing', score: 8, total: 10, pct: 80, date: '2026-10-15' }]
   },
   {
-    id: 'DSE2026002',
-    name: 'Rohan Sen',
-    email: 'rohan@gmail.com',
-    password: 'rohan123',
-    phone: '9876500011',
-    role: 'student',
-    category: 'College Student',
-    enrolledPackageName: 'PRO + NORMAL',
-    avatar: '',
-    weeklyIncome: '00',
-    monthlyIncome: '00',
-    lifetimeIncome: '00',
-    state: 'West Bengal',
-    city: 'Asansol',
-    address: 'Burnpur Road, Asansol, West Bengal',
-    age: 20,
-    referralCode: 'DSEV-ROHAN',
+    id: 'DSE2026002', name: 'Rohan Sen', email: 'rohan@gmail.com', password: 'rohan123',
+    phone: '9876500011', role: 'student', category: 'College Student', enrolledPackageName: 'PRO + NORMAL',
+    avatar: '', weeklyIncome: '00', monthlyIncome: '00', lifetimeIncome: '00', state: 'West Bengal', city: 'Asansol',
+    address: 'Burnpur Road, Asansol, West Bengal', age: 20, referralCode: 'DSEV-ROHAN',
     enrollments: [{ id: 'ENR002', packageId: 'pkg_pro', status: 'active', access: 'Lifetime Access', completedLessons: ['l1'], paidAmount: 1500, date: '2026-11-05' }],
-    certificates: [],
-    quizResults: [{ id: 'QR2', quizId: 'QZ_C', subject: 'C Programming', score: 6, total: 10, pct: 60, date: '2026-11-18' }]
+    certificates: [], quizResults: [{ id: 'QR2', quizId: 'QZ_C', subject: 'C Programming', score: 6, total: 10, pct: 60, date: '2026-11-18' }]
   },
   {
-    id: 'DSE2026003',
-    name: 'Priya Das',
-    email: 'priya@gmail.com',
-    password: 'priya123',
-    phone: '9876500012',
-    role: 'student',
-    category: 'Freelancer',
-    enrolledPackageName: 'PREMIUM PLUS',
-    avatar: '',
-    weeklyIncome: '00',
-    monthlyIncome: '00',
-    lifetimeIncome: '00',
-    state: 'West Bengal',
-    city: 'Durgapur',
-    address: 'City Center, Durgapur, West Bengal',
-    age: 23,
-    referralCode: 'DSEV-PRIYA',
+    id: 'DSE2026003', name: 'Priya Das', email: 'priya@gmail.com', password: 'priya123',
+    phone: '9876500012', role: 'student', category: 'Freelancer', enrolledPackageName: 'PREMIUM PLUS',
+    avatar: '', weeklyIncome: '00', monthlyIncome: '00', lifetimeIncome: '00', state: 'West Bengal', city: 'Durgapur',
+    address: 'City Center, Durgapur, West Bengal', age: 23, referralCode: 'DSEV-PRIYA',
     enrollments: [{ id: 'ENR003', packageId: 'pkg_plus', status: 'active', access: 'Lifetime Access', completedLessons: ['l7', 'l8'], paidAmount: 7000, date: '2026-12-02' }],
     certificates: [{ id: 'CERT-DSE-2026-9102', courseName: 'PREMIUM PLUS', issueDate: '2026-12-12', instructor: 'Dhrubo Singha & Supravat Manna', valid: true }],
     quizResults: [{ id: 'QR3', quizId: 'QZ_WD', subject: 'Website Development', score: 10, total: 10, pct: 100, date: '2026-12-15' }]
   },
-  {
-    id: 'ADM001',
-    name: 'DSEVORA Super Admin',
-    email: 'admin@dsevora.com',
-    password: 'admin123',
-    phone: '7003189327',
-    role: 'super_admin',
-    category: 'Admin',
-    state: 'West Bengal',
-    city: 'Kolkata',
-    address: 'Kolkata, West Bengal',
-    age: 26,
-    referralCode: 'DSEV-ADMIN',
-    enrollments: [],
-    certificates: [],
-    quizResults: []
-  },
-  {
-    id: 'INST001',
-    name: 'Dhrubo Singha',
-    email: 'instructor@dsevora.com',
-    password: 'inst123',
-    phone: '7003189327',
-    role: 'instructor',
-    category: 'Instructor',
-    state: 'West Bengal',
-    city: 'Asansol',
-    address: 'Asansol, West Bengal',
-    age: 22,
-    referralCode: 'DSEV-DHRUBO',
-    enrollments: [],
-    certificates: [],
-    quizResults: []
-  },
-  {
-    id: 'SUP001',
-    name: 'Neha Das',
-    email: 'dsevoracustomersupport@gmail.com',
-    password: 'supp123',
-    phone: '7003189327',
-    role: 'support_staff',
-    category: 'Support Staff',
-    state: 'Karnataka',
-    city: 'Bengaluru',
-    address: 'Bengaluru, Karnataka',
-    age: 24,
-    referralCode: 'DSEV-NEHA',
-    enrollments: [],
-    certificates: [],
-    quizResults: []
-  }
+  { id: 'ADM001', name: 'DSEVORA Super Admin', email: 'admin@dsevora.com', password: 'admin123', phone: '7003189327', role: 'super_admin', category: 'Admin', state: 'West Bengal', city: 'Kolkata', address: 'Kolkata, West Bengal', age: 26, referralCode: 'DSEV-ADMIN', enrollments: [], certificates: [], quizResults: [] },
+  { id: 'INST001', name: 'Dhrubo Singha', email: 'instructor@dsevora.com', password: 'inst123', phone: '7003189327', role: 'instructor', category: 'Instructor', state: 'West Bengal', city: 'Asansol', address: 'Asansol, West Bengal', age: 22, referralCode: 'DSEV-DHRUBO', enrollments: [], certificates: [], quizResults: [] },
+  { id: 'SUP001', name: 'Neha Das', email: 'dsevoracustomersupport@gmail.com', password: 'supp123', phone: '7003189327', role: 'support_staff', category: 'Support Staff', state: 'Karnataka', city: 'Bengaluru', address: 'Bengaluru, Karnataka', age: 24, referralCode: 'DSEV-NEHA', enrollments: [], certificates: [], quizResults: [] }
 ];
 
 const SUBJECT_QUIZZES = [
@@ -469,6 +351,7 @@ const STUDY_MATERIALS_PLACEHOLDER = [
 ];
 function defaultLiveClasses() {
   const subjects = [
+    ['Introduction for DSEVORA', 'Dhrubo Singha & Supravat Manna', 'Platform walkthrough, learning roadmap, support & live Q&A.', '01/01/2027 8:00 PM', 'https://us05web.zoom.us/j/86357054798?pwd=06sXeagLms2UFrEcbYTGSU3YB25bsw.1'],
     ['Normal Video Editing', 'Dhrubo Singha', 'Beginner cuts, transitions, audio & export live classes.', 'Link Pending — Update in Admin', ''],
     ['Advanced Video Editing', 'Dhrubo Singha', 'Color grading, keyframes, speed ramps & effects live classes.', '28/12/2026 Monday', ADVANCED_VIDEO_EDITING_ZOOM],
     ['Professional Video Editing', 'Dhrubo Singha', 'Client-ready timelines, sound design & delivery live classes.', 'Link Pending — Update in Admin', ''],
@@ -579,13 +462,30 @@ function couponBarHTML() {
   return `<div class="coupon-bar"><div style="font-weight:700; color:var(--primary-dark); font-size:0.92rem;">Have a Coupon?</div><input class="form-control" id="couponInput" value="${esc(couponInputDraft)}" placeholder="Enter Coupon Code" oninput="couponInputDraft = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCouponCode(this.value);}"><button class="btn btn-primary btn-sm" type="button" onclick="applyCouponCode(document.getElementById('couponInput').value)">Apply</button>${couponApplied ? `<button class="btn btn-soft btn-sm" type="button" onclick="clearCouponCode()">Remove</button><span class="badge">DS2027 Applied (50% / 61.11% OFF)</span>` : `<span class="badge badge-gray">Standard Price Shown</span>`}</div>`;
 }
 function initDB() {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dsevora_lms_v33');
   if (raw) { try { DB = JSON.parse(raw); } catch (_) { DB = seedDB(); } } else { DB = seedDB(); }
   DB.company.phone = SUPPORT_PHONE;
   DB.company.whatsapp = SUPPORT_WHATSAPP_URL;
   DB.company.govCertificate = { title: 'Government Approved Certificate', image: GOV_APPROVED_CERT_URL, link: GOV_APPROVED_CERT_LINK };
-  const adv = (DB.liveClasses || []).find(x => x.id === 'LC_SUB_2' || x.courseName === 'Advanced Video Editing');
-  if (adv) { adv.zoomLink = ADVANCED_VIDEO_EDITING_ZOOM; adv.datetime = '28/12/2026 Monday'; }
+
+  const defaultsLC = defaultLiveClasses();
+  DB.liveClasses = Array.isArray(DB.liveClasses) ? DB.liveClasses : [];
+  for (let i = defaultsLC.length - 1; i >= 0; i--) {
+    const defItem = defaultsLC[i];
+    const existingIdx = DB.liveClasses.findIndex(x => x.id === defItem.id || x.courseName === defItem.courseName);
+    if (existingIdx === -1) {
+      DB.liveClasses.unshift(defItem);
+    } else if (defItem.courseName === 'Advanced Video Editing') {
+      DB.liveClasses[existingIdx].zoomLink = ADVANCED_VIDEO_EDITING_ZOOM;
+      DB.liveClasses[existingIdx].datetime = '28/12/2026 Monday';
+    }
+  }
+  const introIdx = DB.liveClasses.findIndex(x => x.courseName === 'Introduction for DSEVORA');
+  if (introIdx > 0) {
+    const [introItem] = DB.liveClasses.splice(introIdx, 1);
+    DB.liveClasses.unshift(introItem);
+  }
+
   const fresh = seedDB();
   for (const acc of fresh.users) {
     const existing = DB.users.find(u => u.id === acc.id || u.email.toLowerCase() === acc.email.toLowerCase());
@@ -681,23 +581,37 @@ function viewCourses() {
   return `<section><div class="container"><div class="section-header"><span class="badge">Courses & Categories • Lifetime Access</span><h2>Skill Packages & Learning Tracks</h2><p>Every package includes Lifetime Access. Filter by skill category or apply coupon code DS2027.</p></div>${couponBarHTML()}<div class="flex flex-wrap justify-center gap-1 mb-3"><button class="cat-pill ${currentCat==='All'?'active':''}" onclick="setCat('All')">All</button>${DB.categories.map(cat => `<button class="cat-pill ${currentCat===cat?'active':''}" onclick="setCat('${esc(cat)}')">${esc(cat)}</button>`).join('')}</div><div class="grid grid-3">${(filtered.length ? filtered : DB.packages).map(packageCardHTML).join('')}</div></div></section>`;
 }
 function setCat(cat) { currentCat = cat; render(); }
+
 function joinZoomClass(id) {
   if (!requireAuthForFeature('Live Classes', () => joinZoomClass(id))) return;
-  const lc = DB.liveClasses.find(x => x.id === id); const url = (lc?.zoomLink || '').trim(); if (!url) return toast(`Zoom link will be added soon for ${lc?.courseName || lc?.title || 'this class'}.`, 'warn'); const win = window.open(url, '_blank', 'noopener,noreferrer'); if (!win) location.href = url;
+  const lc = (DB.liveClasses || []).find(x => x.id === id);
+  const raw = String(lc?.zoomLink || '').trim();
+  if (!raw) {
+    return toast(`Zoom link will be added soon for ${lc?.courseName || lc?.title || 'this class'}.`, 'warn');
+  }
+  const url = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!win) {
+    window.location.assign(url);
+  }
 }
+
 function liveClassCardHTML(lc) {
   const authed = Boolean(currentUser());
-  const rawZoom = (lc.zoomLink || '').trim(); const hasZoom = Boolean(rawZoom);
+  const rawZoom = String(lc.zoomLink || '').trim();
+  const hasZoom = Boolean(rawZoom);
+  const normalizedZoom = hasZoom ? (/^https?:\/\//i.test(rawZoom) ? rawZoom : 'https://' + rawZoom) : '';
   const recAction = !authed
     ? `<button class="btn btn-soft btn-sm" type="button" onclick="requireAuthForFeature('Live Classes', () => navigate('live'))">Login for Recording</button>`
     : (lc.recording && lc.recording.trim()
       ? `<a class="btn btn-soft btn-sm" href="${esc(lc.recording.trim())}" target="_blank" rel="noopener noreferrer">Recording</a>`
       : `<button class="btn btn-soft btn-sm" type="button" onclick="toast('Recording not uploaded yet.', 'warn')">Recording</button>`);
-  return `<div class="card ${authed ? '' : 'locked-card'}"><div class="flex justify-between items-center flex-wrap gap-1"><span class="badge">${esc(lc.courseName || 'Course Live Class')}</span><span style="font-size:0.85rem;color:var(--muted);">${esc(lc.instructor)}</span></div><h3 class="mt-2">${esc(lc.title)}</h3><p class="mt-1" style="font-size:0.84rem;color:var(--primary-dark);font-weight:600;">${esc(lc.datetime)}</p><p class="mt-1" style="color:var(--muted);font-size:0.9rem;">${esc(lc.desc)}</p><div class="flex gap-1 mt-3 flex-wrap"><button class="btn btn-primary btn-sm" type="button" onclick="joinZoomClass('${esc(lc.id)}')">${authed ? 'Join Zoom Class' : 'Login to Join Zoom'}</button>${authed && hasZoom ? `<button class="btn btn-outline btn-sm" type="button" onclick="copyText('${esc(rawZoom)}')">Copy Link</button>` : ''}${recAction}</div></div>`;
+  return `<div class="card ${authed ? '' : 'locked-card'}"><div class="flex justify-between items-center flex-wrap gap-1"><span class="badge">${esc(lc.courseName || 'Course Live Class')}</span><span class="badge ${hasZoom ? 'badge-info' : 'badge-warn'}">${hasZoom ? 'Zoom Ready' : 'Link Pending'}</span></div><h3 class="mt-2">${esc(lc.title)}</h3><p class="mt-1" style="font-size:0.84rem;color:var(--primary-dark);font-weight:600;">${esc(lc.datetime)} • ${esc(lc.instructor)}</p><p class="mt-1" style="color:var(--muted);font-size:0.9rem;">${esc(lc.desc)}</p><div class="flex gap-1 mt-3 flex-wrap">${authed && hasZoom ? `<a class="btn btn-primary btn-sm" href="${esc(normalizedZoom)}" target="_blank" rel="noopener noreferrer">Join Zoom Class</a>` : `<button class="btn btn-primary btn-sm" type="button" onclick="joinZoomClass('${esc(lc.id)}')">${authed ? 'Join Zoom Class' : 'Login to Join Zoom'}</button>`}${authed && hasZoom ? `<button class="btn btn-outline btn-sm" type="button" onclick="copyText('${esc(normalizedZoom)}')">Copy Link</button>` : ''}${recAction}</div></div>`;
 }
 function viewLive() {
   if (!currentUser()) return lockedSectionHTML('Live Classes', 'Login required to view and join Zoom live classes.');
-  return `<section><div class="container"><div class="section-header"><span class="badge">Live Classes • Zoom</span><h2>Subject-wise Zoom Live Classes</h2><p>Normal, Advanced & Professional Video Editing, Graphic & Photo Design, Canva, Communication, Coding, Freelancing, Marketing & Placement — every subject has its own Zoom option.</p></div><div class="grid grid-3">${DB.liveClasses.map(liveClassCardHTML).join('')}</div></div></section>`;
+  const readyCount = DB.liveClasses.filter(x => String(x.zoomLink || '').trim()).length;
+  return `<section><div class="container"><div class="section-header"><span class="badge">Live Classes • Zoom (${readyCount}/${DB.liveClasses.length} Ready)</span><h2>Subject-wise Zoom Live Classes</h2><p>Introduction for DSEVORA এবং Advanced Video Editing-এ লিংক যুক্ত আছে; বাকি সাবজেক্টগুলোর লিংক Admin Panel → Live Classes থেকে সেভ করা যাবে।</p></div><div class="grid grid-3">${DB.liveClasses.map(liveClassCardHTML).join('')}</div></div></section>`;
 }
 function viewFreelancing() { return `<section><div class="container"><div class="section-header"><span class="badge">Career & Freelancing</span><h2>Portfolio, Proposals & Placement Track</h2></div><div class="grid grid-3"><div class="card"><h3>01. Niche & Portfolio</h3><p class="mt-1" style="color:var(--muted);">Build 3–5 proof projects in editing, design, or web development with measurable outcomes.</p></div><div class="card"><h3>02. Client Outreach</h3><p class="mt-1" style="color:var(--muted);">Write clear scopes, milestones, revision limits, and transparent pricing packages.</p></div><div class="card"><h3>03. Placement Support</h3><p class="mt-1" style="color:var(--muted);">Available in PREMIUM PLUS with mock reviews and internal placement assistance.</p></div></div></div></section>`; }
 function viewCertificatesPage() { return `<section><div class="container" style="max-width:760px;"><div class="section-header"><span class="badge">Public Verification</span><h2>Verify DSEVORA Certificate</h2><p>Enter a Certificate ID to verify authenticity.</p></div><div class="card"><div class="flex gap-1"><input id="verifyInput" class="form-control" placeholder="Enter Certificate ID"><button class="btn btn-primary" onclick="verifyCertificate()">Verify</button></div><div id="verifyResult" class="mt-3"></div></div></div></section>`; }
@@ -717,18 +631,9 @@ function profileCardHTML(u) {
       <div class="mt-1"><span class="badge badge-info">Package: ${esc(u.enrolledPackageName || u.category)}</span></div>
       <p class="mt-1" style="color:var(--muted); font-size:0.9rem;">ID: ${esc(u.id)}</p>
       <div class="grid grid-3 mt-3">
-        <div class="stat-card">
-          <div class="stat-val">₹${esc(u.weeklyIncome ?? '0000')}</div>
-          <div class="stat-lbl">Weekly Income</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">₹${esc(u.monthlyIncome ?? '0000')}</div>
-          <div class="stat-lbl">Monthly Income</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">₹${esc(u.lifetimeIncome ?? '0000')}</div>
-          <div class="stat-lbl">Lifetime Income</div>
-        </div>
+        <div class="stat-card"><div class="stat-val">₹${esc(u.weeklyIncome ?? '0000')}</div><div class="stat-lbl">Weekly Income</div></div>
+        <div class="stat-card"><div class="stat-val">₹${esc(u.monthlyIncome ?? '0000')}</div><div class="stat-lbl">Monthly Income</div></div>
+        <div class="stat-card"><div class="stat-val">₹${esc(u.lifetimeIncome ?? '0000')}</div><div class="stat-lbl">Lifetime Income</div></div>
       </div>
     </div>
   `;
@@ -841,7 +746,13 @@ function updateProfile(e) { e.preventDefault(); const u = currentUser(); const f
 function copyText(t) { navigator.clipboard?.writeText(t); toast('Copied to clipboard.'); }
 function toggleUserActive(id) { const x = DB.users.find(u=>u.id===id); if (x) x.active = !x.active; saveDB(); render(); }
 function savePkgPrice(id) { const p = DB.packages.find(x=>x.id===id); if (!p) return; p.displayPrice = Number(document.getElementById('disp_'+id).value) || getPkgDisplayPrice(p); p.price = Number(document.getElementById('price_'+id).value) || p.price; saveDB(); toast('Price updated.'); render(); }
-function saveLiveZoom(id) { const lc = DB.liveClasses.find(x => x.id === id); if (!lc) return; lc.zoomLink = (document.getElementById('zoom_' + id)?.value || '').trim(); lc.datetime = (document.getElementById('dt_' + id)?.value || lc.datetime).trim(); saveDB(); toast('Zoom link saved.'); render(); }
+function saveLiveZoom(id) {
+  const lc = DB.liveClasses.find(x => x.id === id); if (!lc) return;
+  const raw = (document.getElementById('zoom_' + id)?.value || '').trim();
+  lc.zoomLink = raw && !/^https?:\/\//i.test(raw) ? 'https://' + raw : raw;
+  lc.datetime = (document.getElementById('dt_' + id)?.value || lc.datetime).trim();
+  saveDB(); toast('Zoom link saved.'); render();
+}
 function toggleCert(id) { const c = DB.certificates.find(x=>x.id===id); if (c) c.valid = !c.valid; saveDB(); render(); }
 function setUpgradeStatus(id, st) { const g = DB.upgrades.find(x=>x.id===id); if (g) g.status = st; saveDB(); render(); }
 function approveFeedback(id) { const f = DB.feedbacks.find(x=>x.id===id); if (f) f.approved = true; saveDB(); render(); }
