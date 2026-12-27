@@ -73,6 +73,7 @@
   .badge-gray { background: #eef6f0; color: var(--muted); }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.45rem; box-shadow: var(--shadow); transition: var(--transition); }
   .card:hover { border-color: var(--primary-bright); box-shadow: var(--shadow-lg); }
+  .card.locked-card { opacity: 0.82; border-style: dashed; background: #f8fcf9; }
   .navbar { position: sticky; top: 0; z-index: 120; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
   .nav-inner { display: flex; align-items: center; justify-content: center; min-height: 74px; gap: 0.75rem; position: relative; padding: 0.4rem 0; }
   .brand { display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-weight: 900; font-size: 1.25rem; letter-spacing: 0.22em; white-space: nowrap; }
@@ -238,7 +239,7 @@
 <div id="modalRoot"></div>
 <div class="toast-wrap" id="toastRoot"></div>
 <script>
-const STORAGE_KEY = 'dsevora_lms_v26';
+const STORAGE_KEY = 'dsevora_lms_v28';
 const COUPON_CODE = 'DS2027';
 const PAYMENT_QR_IMAGE_URL = 'https://i.ibb.co/XxHS1872/IMG-20261226-WA0007.jpg';
 const GOV_APPROVED_CERT_URL = 'https://i.ibb.co/5Wbx7D2b/DOC-20261227-WA0004.jpg';
@@ -559,7 +560,9 @@ function seedDB() {
   };
 }
 let DB = null, session = null, currentPage = 'home', currentCat = 'All', dashTab = 'overview', adminTab = 'overview', activeLessonId = null, quizTimer = null;
-let couponApplied = false, couponInputDraft = '';
+let couponApplied = false, couponInputDraft = '', pendingAuthAction = null;
+
+const PROTECTED_PAGES = new Set(['materials', 'quiz', 'live']);
 
 function getPkgDisplayPrice(pkg) { const d = { pkg_pro: 3000, pkg_prem: 6000, pkg_plus: 18000 }; return Number(pkg.displayPrice ?? d[pkg.id] ?? pkg.price * 2); }
 function getPkgOfferPrice(pkg) { return Number(pkg.price); }
@@ -599,25 +602,59 @@ function initDB() {
 }
 function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }
 function currentUser() { return session ? DB.users.find(u => u.id === session.userId) || null : null; }
+function requireAuthForFeature(featureName, actionFn) {
+  if (currentUser()) { if (typeof actionFn === 'function') actionFn(); return true; }
+  pendingAuthAction = typeof actionFn === 'function' ? actionFn : null;
+  toast(`Please login to access ${featureName}.`, 'warn');
+  openAuthModal('login', `Login required to access ${featureName}.`);
+  return false;
+}
 function toast(msg, type = 'success') { const wrap = document.getElementById('toastRoot'); const el = document.createElement('div'); el.className = 'toast ' + (type === 'error' ? 'error' : type === 'warn' ? 'warn' : ''); el.textContent = msg; wrap.appendChild(el); setTimeout(() => el.remove(), 3600); }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('open'); }
-function navigate(page) { currentPage = page; document.querySelectorAll('#desktopNav .nav-link').forEach(a => a.classList.toggle('active', a.dataset.page === page)); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function navigate(page) {
+  const labels = { materials: 'Study Materials', quiz: 'Quiz', live: 'Live Classes' };
+  if (PROTECTED_PAGES.has(page) && !currentUser()) {
+    pendingAuthAction = () => { currentPage = page; syncNavActive(); render(); };
+    toast(`Please login to access ${labels[page]}.`, 'warn');
+    openAuthModal('login', `Login required to access ${labels[page]}.`);
+    return;
+  }
+  currentPage = page;
+  syncNavActive();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function syncNavActive() {
+  document.querySelectorAll('#desktopNav .nav-link').forEach(a => a.classList.toggle('active', a.dataset.page === currentPage));
+}
 function renderHomeAuthBar() {
   const u = currentUser();
   if (!u) return `<button class="btn btn-primary btn-sm" type="button" onclick="openAuthModal('login')">Student Login</button>`;
   const isAdmin = u.role !== 'student';
   return `<div class="flex flex-wrap gap-1"><button class="btn btn-soft btn-sm" type="button" onclick="navigate('${isAdmin ? 'admin' : 'dashboard'}')">${isAdmin ? 'Admin Panel' : 'Dashboard'}</button><button class="btn btn-danger btn-sm" type="button" onclick="logout()">Logout</button></div>`;
 }
+function lockedSectionHTML(title, subtitle) {
+  return `<section><div class="container" style="max-width:680px;"><div class="card text-center locked-card"><span class="badge badge-warn">Login Required</span><h2 class="mt-2">${esc(title)} Locked</h2><p class="mt-1" style="color:var(--muted);">${esc(subtitle)}</p><button class="btn btn-primary mt-3" type="button" onclick="openAuthModal('login', 'Login required to access ${esc(title)}.')">Login to Unlock</button></div></div></section>`;
+}
 function render() {
   document.getElementById('footerContact').innerHTML = `${esc(DB.company.email)}<br><a class="wa-link" href="${esc(SUPPORT_WHATSAPP_URL)}" target="_blank" rel="noopener noreferrer">${esc(SUPPORT_PHONE)} (WhatsApp)</a>`;
   const root = document.getElementById('appRoot');
+  if (PROTECTED_PAGES.has(currentPage) && !currentUser()) {
+    const titles = { materials: 'Study Materials', quiz: 'Quiz', live: 'Live Classes' };
+    root.innerHTML = lockedSectionHTML(titles[currentPage] || 'Section', 'Please sign in with your Student ID and password to access this section.');
+    return;
+  }
   const map = { home: viewHome, about: viewAbout, courses: viewCourses, materials: viewStudyMaterials, quiz: viewQuizHub, live: viewLive, freelancing: viewFreelancing, certificates: viewCertificatesPage, contact: viewContact, dashboard: viewStudentDashboard, admin: viewAdminDashboard };
   root.innerHTML = (map[currentPage] || viewHome)();
 }
-function viewStudyMaterials() { return `<section><div class="container"><div class="section-header"><span class="badge">PDF Notes • Coming Soon</span><h2>Study Materials</h2><p>Google Drive PDF links will be added here soon. For now, this section is reserved as a placeholder.</p></div><div class="grid grid-3">${STUDY_MATERIALS_PLACEHOLDER.map(m => `<div class="card"><span class="badge badge-gray">PDF Placeholder</span><h3 class="mt-2">${esc(m.subject)}</h3><p class="mt-1" style="color:var(--muted); font-size:0.9rem;">${esc(m.note)}</p><button class="btn btn-soft btn-sm mt-3" type="button" onclick="toast('${esc(m.subject)} PDF link will be added soon.', 'warn')">Drive Link Pending</button></div>`).join('')}</div></div></section>`; }
+function viewStudyMaterials() {
+  if (!currentUser()) return lockedSectionHTML('Study Materials', 'Login required to view study materials.');
+  return `<section><div class="container"><div class="section-header"><span class="badge">PDF Notes • Coming Soon</span><h2>Study Materials</h2><p>Google Drive PDF links will be added here soon. For now, this section is reserved as a placeholder.</p></div><div class="grid grid-3">${STUDY_MATERIALS_PLACEHOLDER.map(m => `<div class="card"><span class="badge badge-gray">PDF Placeholder</span><h3 class="mt-2">${esc(m.subject)}</h3><p class="mt-1" style="color:var(--muted); font-size:0.9rem;">${esc(m.note)}</p><button class="btn btn-soft btn-sm mt-3" type="button" onclick="toast('${esc(m.subject)} PDF link will be added soon.', 'warn')">Drive Link Pending</button></div>`).join('')}</div></div></section>`;
+}
 function viewQuizHub() {
-  const u = currentUser(); const myScores = u ? DB.quizResults.filter(r => r.userId === u.id) : [];
+  if (!currentUser()) return lockedSectionHTML('Quiz', 'Login required to take quizzes.');
+  const u = currentUser(); const myScores = DB.quizResults.filter(r => r.userId === u.id);
   return `<section><div class="container"><div class="section-header"><span class="badge">Objective MCQ • 10 Marks Each</span><h2>Subject-wise Quizzes</h2><p>5 objective questions per subject, 2 marks each (Total 10 marks).</p></div><div class="grid grid-3">${SUBJECT_QUIZZES.map(q => { const best = myScores.filter(r => r.quizId === q.id).reduce((m, r) => Math.max(m, r.score), null); return `<div class="card pkg-card"><div class="flex justify-between items-center"><span class="badge">${esc(q.badge)}</span>${best !== null ? `<span class="badge badge-info">Best: ${best}/10</span>` : ''}</div><h3 class="mt-2">${esc(q.subject)}</h3><p class="mt-1" style="color:var(--muted); font-size:0.9rem; flex:1;">${esc(q.desc)}</p><div class="mt-2" style="font-size:0.83rem; color:var(--muted);">5 MCQ Questions • 2 Marks each • Total 10 Marks</div><button class="btn btn-primary w-full mt-3" onclick="openQuizModal('${q.id}')">Start 10-Mark Quiz</button></div>`; }).join('')}</div></div></section>`;
 }
 function packageCardHTML(pkg) {
@@ -644,13 +681,24 @@ function viewCourses() {
   return `<section><div class="container"><div class="section-header"><span class="badge">Courses & Categories • Lifetime Access</span><h2>Skill Packages & Learning Tracks</h2><p>Every package includes Lifetime Access. Filter by skill category or apply coupon code DS2027.</p></div>${couponBarHTML()}<div class="flex flex-wrap justify-center gap-1 mb-3"><button class="cat-pill ${currentCat==='All'?'active':''}" onclick="setCat('All')">All</button>${DB.categories.map(cat => `<button class="cat-pill ${currentCat===cat?'active':''}" onclick="setCat('${esc(cat)}')">${esc(cat)}</button>`).join('')}</div><div class="grid grid-3">${(filtered.length ? filtered : DB.packages).map(packageCardHTML).join('')}</div></div></section>`;
 }
 function setCat(cat) { currentCat = cat; render(); }
-function joinZoomClass(id) { const lc = DB.liveClasses.find(x => x.id === id); const url = (lc?.zoomLink || '').trim(); if (!url) return toast(`Zoom link will be added soon for ${lc?.courseName || lc?.title || 'this class'}.`, 'warn'); const win = window.open(url, '_blank', 'noopener,noreferrer'); if (!win) location.href = url; }
-function liveClassCardHTML(lc) {
-  const rawZoom = (lc.zoomLink || '').trim(); const hasZoom = Boolean(rawZoom); const zoomHref = hasZoom ? esc(rawZoom) : '#live';
-  const recAction = lc.recording && lc.recording.trim() ? `<a class="btn btn-soft btn-sm" href="${esc(lc.recording.trim())}" target="_blank" rel="noopener noreferrer">Recording</a>` : `<button class="btn btn-soft btn-sm" type="button" onclick="toast('Recording not uploaded yet.', 'warn')">Recording</button>`;
-  return `<div class="card"><div class="flex justify-between items-center flex-wrap gap-1"><span class="badge">${esc(lc.courseName || 'Course Live Class')}</span><span style="font-size:0.85rem;color:var(--muted);">${esc(lc.instructor)}</span></div><h3 class="mt-2">${esc(lc.title)}</h3><p class="mt-1" style="font-size:0.84rem;color:var(--primary-dark);font-weight:600;">${esc(lc.datetime)}</p><p class="mt-1" style="color:var(--muted);font-size:0.9rem;">${esc(lc.desc)}</p><div class="flex gap-1 mt-3 flex-wrap"><a class="btn btn-primary btn-sm" href="${zoomHref}" target="_blank" rel="noopener noreferrer" onclick="joinZoomClass('${esc(lc.id)}'); ${hasZoom ? '' : 'return false;'}">Join Zoom Class</a>${hasZoom ? `<button class="btn btn-outline btn-sm" type="button" onclick="copyText('${esc(rawZoom)}')">Copy Link</button>` : ''}${recAction}</div></div>`;
+function joinZoomClass(id) {
+  if (!requireAuthForFeature('Live Classes', () => joinZoomClass(id))) return;
+  const lc = DB.liveClasses.find(x => x.id === id); const url = (lc?.zoomLink || '').trim(); if (!url) return toast(`Zoom link will be added soon for ${lc?.courseName || lc?.title || 'this class'}.`, 'warn'); const win = window.open(url, '_blank', 'noopener,noreferrer'); if (!win) location.href = url;
 }
-function viewLive() { return `<section><div class="container"><div class="section-header"><span class="badge">Live Classes • Zoom</span><h2>Subject-wise Zoom Live Classes</h2><p>Normal, Advanced & Professional Video Editing, Graphic & Photo Design, Canva, Communication, Coding, Freelancing, Marketing & Placement — every subject has its own Zoom option.</p></div><div class="grid grid-3">${DB.liveClasses.map(liveClassCardHTML).join('')}</div></div></section>`; }
+function liveClassCardHTML(lc) {
+  const authed = Boolean(currentUser());
+  const rawZoom = (lc.zoomLink || '').trim(); const hasZoom = Boolean(rawZoom);
+  const recAction = !authed
+    ? `<button class="btn btn-soft btn-sm" type="button" onclick="requireAuthForFeature('Live Classes', () => navigate('live'))">Login for Recording</button>`
+    : (lc.recording && lc.recording.trim()
+      ? `<a class="btn btn-soft btn-sm" href="${esc(lc.recording.trim())}" target="_blank" rel="noopener noreferrer">Recording</a>`
+      : `<button class="btn btn-soft btn-sm" type="button" onclick="toast('Recording not uploaded yet.', 'warn')">Recording</button>`);
+  return `<div class="card ${authed ? '' : 'locked-card'}"><div class="flex justify-between items-center flex-wrap gap-1"><span class="badge">${esc(lc.courseName || 'Course Live Class')}</span><span style="font-size:0.85rem;color:var(--muted);">${esc(lc.instructor)}</span></div><h3 class="mt-2">${esc(lc.title)}</h3><p class="mt-1" style="font-size:0.84rem;color:var(--primary-dark);font-weight:600;">${esc(lc.datetime)}</p><p class="mt-1" style="color:var(--muted);font-size:0.9rem;">${esc(lc.desc)}</p><div class="flex gap-1 mt-3 flex-wrap"><button class="btn btn-primary btn-sm" type="button" onclick="joinZoomClass('${esc(lc.id)}')">${authed ? 'Join Zoom Class' : 'Login to Join Zoom'}</button>${authed && hasZoom ? `<button class="btn btn-outline btn-sm" type="button" onclick="copyText('${esc(rawZoom)}')">Copy Link</button>` : ''}${recAction}</div></div>`;
+}
+function viewLive() {
+  if (!currentUser()) return lockedSectionHTML('Live Classes', 'Login required to view and join Zoom live classes.');
+  return `<section><div class="container"><div class="section-header"><span class="badge">Live Classes • Zoom</span><h2>Subject-wise Zoom Live Classes</h2><p>Normal, Advanced & Professional Video Editing, Graphic & Photo Design, Canva, Communication, Coding, Freelancing, Marketing & Placement — every subject has its own Zoom option.</p></div><div class="grid grid-3">${DB.liveClasses.map(liveClassCardHTML).join('')}</div></div></section>`;
+}
 function viewFreelancing() { return `<section><div class="container"><div class="section-header"><span class="badge">Career & Freelancing</span><h2>Portfolio, Proposals & Placement Track</h2></div><div class="grid grid-3"><div class="card"><h3>01. Niche & Portfolio</h3><p class="mt-1" style="color:var(--muted);">Build 3–5 proof projects in editing, design, or web development with measurable outcomes.</p></div><div class="card"><h3>02. Client Outreach</h3><p class="mt-1" style="color:var(--muted);">Write clear scopes, milestones, revision limits, and transparent pricing packages.</p></div><div class="card"><h3>03. Placement Support</h3><p class="mt-1" style="color:var(--muted);">Available in PREMIUM PLUS with mock reviews and internal placement assistance.</p></div></div></div></section>`; }
 function viewCertificatesPage() { return `<section><div class="container" style="max-width:760px;"><div class="section-header"><span class="badge">Public Verification</span><h2>Verify DSEVORA Certificate</h2><p>Enter a Certificate ID to verify authenticity.</p></div><div class="card"><div class="flex gap-1"><input id="verifyInput" class="form-control" placeholder="Enter Certificate ID"><button class="btn btn-primary" onclick="verifyCertificate()">Verify</button></div><div id="verifyResult" class="mt-3"></div></div></div></section>`; }
 function qrSvg(text) { let seed = 0; for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) >>> 0; const n = 13, cell = 7, size = n * cell; let rects = ''; for (let r = 0; r < n; r++) { for (let c = 0; c < n; c++) { const corner = (r < 3 && c < 3) || (r < 3 && c >= n - 3) || (r >= n - 3 && c < 3); const v = corner ? ((r === 0 || r === 2 || c === 0 || c === 2 || (r === 1 && c === 1)) ? 1 : 0) : (((seed >> ((r * n + c) % 24)) ^ (r * 7 + c * 3)) & 1); if (v) rects += `<rect x="${c*cell}" y="${r*cell}" width="${cell}" height="${cell}" fill="#0f291e"/>`; } } return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="background:#fff;padding:6px;border:1px solid var(--border);border-radius:8px;">${rects}</svg>`; }
@@ -730,8 +778,8 @@ function viewAdminDashboard() {
   return `<div class="container dash-grid"><aside class="sidebar"><div class="badge mb-2">Role: ${esc(u.role)}</div>${tabs.map(([k, lbl]) => `<button class="side-btn ${adminTab===k?'active':''}" onclick="adminTab='${k}';render();">${lbl}</button>`).join('')}</aside><div>${body}</div></div>`;
 }
 
-function openAuthModal() {
-  document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><h2>Student Login</h2><form class="mt-2" onsubmit="handleLogin(event)"><div class="form-group"><label class="form-label">ID</label><input class="form-control" name="identifier" placeholder="Enter your ID" required></div><div class="form-group"><label class="form-label">Password</label><input type="password" class="form-control" name="password" placeholder="Enter your password" required></div><label class="flex items-center gap-1 mb-2" style="font-size:0.88rem;"><input type="checkbox" name="remember"> Remember Me</label><button class="btn btn-primary w-full" type="submit">Login</button></form></div></div>`;
+function openAuthModal(_mode, notice = '') {
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this){pendingAuthAction=null;closeModal();}"><div class="modal"><button class="modal-close" onclick="pendingAuthAction=null;closeModal()">&times;</button><h2>Student Login</h2>${notice ? `<div class="badge badge-warn mt-1">${esc(notice)}</div>` : ''}<form class="mt-2" onsubmit="handleLogin(event)"><div class="form-group"><label class="form-label">ID</label><input class="form-control" name="identifier" placeholder="Enter your ID" required></div><div class="form-group"><label class="form-label">Password</label><input type="password" class="form-control" name="password" placeholder="Enter your password" required></div><label class="flex items-center gap-1 mb-2" style="font-size:0.88rem;"><input type="checkbox" name="remember"> Remember Me</label><button class="btn btn-primary w-full" type="submit">Login</button></form></div></div>`;
 }
 function handleLogin(e) {
   e.preventDefault();
@@ -756,9 +804,20 @@ function handleLogin(e) {
   closeModal();
   dashTab = 'overview';
   toast(`Welcome, ${matched.name}!`);
-  navigate(matched.role === 'student' ? 'dashboard' : 'admin');
+  const nextAction = pendingAuthAction;
+  pendingAuthAction = null;
+  if (typeof nextAction === 'function') {
+    nextAction();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    navigate(matched.role === 'student' ? 'dashboard' : 'admin');
+  }
 }
-function logout() { session = null; sessionStorage.removeItem('dsevora_sess'); localStorage.removeItem('dsevora_sess_rem'); toast('Logged out.'); navigate('home'); }
+function logout() {
+  session = null; pendingAuthAction = null;
+  sessionStorage.removeItem('dsevora_sess'); localStorage.removeItem('dsevora_sess_rem');
+  toast('Logged out.'); navigate('home');
+}
 function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
 function openEnrollModal(pkgId) {
   const pkg = DB.packages.find(p => p.id === pkgId); const u = currentUser();
@@ -769,7 +828,9 @@ function submitEnrollRequest(e, pkgId) { e.preventDefault(); const pkg = DB.pack
 function openPackageDetails(pkgId) { const pkg = DB.packages.find(p => p.id === pkgId); const activePrice = getPkgActivePrice(pkg); const pct = getPkgDiscountPct(pkg); document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">Lifetime Access${couponApplied ? ` • ${pct}% OFF` : ''}</span><h2 class="mt-1">${esc(pkg.name)} — ₹${activePrice.toLocaleString('en-IN')}</h2><p style="color:var(--muted);">${esc(pkg.description)}</p><h4 class="mt-3 mb-1">Modules & Lessons</h4>${pkg.modules.map(m => `<div class="card mb-2"><strong>${esc(m.title)}</strong><ul style="padding-left:1.2rem;margin-top:0.35rem;">${m.lessons.map(l=>`<li>${esc(l.title)} (${esc(l.dur)})</li>`).join('')}</ul></div>`).join('')}<button class="btn btn-primary w-full" onclick="closeModal();openEnrollModal('${pkg.id}')">Enroll Now</button></div></div>`; }
 function openCoursePlayer(pkgId) { const u = currentUser(); if (!u) return openAuthModal('login'); const enr = DB.enrollments.find(e => e.userId === u.id && e.packageId === pkgId); if (!enr) return toast('Enroll first to access protected lessons.', 'warn'); const pkg = DB.packages.find(p => p.id === pkgId); const allLessons = pkg.modules.flatMap(m => m.lessons); if (!activeLessonId || !allLessons.some(l => l.id === activeLessonId)) activeLessonId = allLessons[0]?.id; const lesson = allLessons.find(l => l.id === activeLessonId) || allLessons[0]; const idx = allLessons.findIndex(l => l.id === lesson.id); const done = enr.completedLessons.includes(lesson.id); const pct = Math.min(100, Math.round((enr.completedLessons.length / (allLessons.length || 1)) * 100)); document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:780px;"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">${esc(pkg.name)} • Lifetime Access • ${pct}%</span><h2 class="mt-1">${esc(lesson.title)}</h2><div class="progress-track mt-1 mb-2"><div class="progress-fill" style="width:${pct}%"></div></div><div class="card mb-2" style="background:var(--primary-tint);"><strong>Video Lesson Preview (${esc(lesson.dur)})</strong><p class="mt-1" style="color:var(--muted);">${esc(lesson.notes)}</p></div><div class="flex flex-wrap justify-between gap-1 mb-3"><button class="btn btn-outline btn-sm" ${idx<=0?'disabled':''} onclick="activeLessonId='${allLessons[Math.max(0,idx-1)].id}';openCoursePlayer('${pkgId}')">Previous</button><button class="btn btn-primary btn-sm" onclick="toggleLessonDone('${pkgId}','${lesson.id}')">${done?'Completed ✓':'Mark Complete'}</button><button class="btn btn-outline btn-sm" ${idx>=allLessons.length-1?'disabled':''} onclick="activeLessonId='${allLessons[Math.min(allLessons.length-1,idx+1)].id}';openCoursePlayer('${pkgId}')">Next</button></div></div></div>`; }
 function toggleLessonDone(pkgId, lessonId) { const u = currentUser(); const enr = DB.enrollments.find(e => e.userId === u.id && e.packageId === pkgId); if (!enr) return; const i = enr.completedLessons.indexOf(lessonId); if (i >= 0) enr.completedLessons.splice(i, 1); else enr.completedLessons.push(lessonId); saveDB(); openCoursePlayer(pkgId); render(); }
-function openQuizModal(quizId) { const qz = SUBJECT_QUIZZES.find(q => q.id === quizId); if (!qz) return; clearInterval(quizTimer); let left = qz.durationSec || 300; const marksPerQ = qz.marksPerQ || 2; const totalMarks = qz.questions.length * marksPerQ; document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this){clearInterval(quizTimer);closeModal();}"><div class="modal"><button class="modal-close" onclick="clearInterval(quizTimer);closeModal()">&times;</button><div class="flex justify-between items-center gap-2 flex-wrap"><div><span class="badge">${esc(qz.subject)} • ${totalMarks} Marks</span><h2 class="mt-1">${esc(qz.subject)} Quiz</h2></div><span class="badge badge-warn" id="qTimer">${left}s</span></div><form id="quizForm" class="mt-2" onsubmit="submitQuiz(event,'${qz.id}')">${qz.questions.map((q, i) => `<div class="card mb-2"><strong>Q${i+1}. ${esc(q.q)}</strong>${q.options.map(opt => `<label class="flex items-center gap-1 mt-1" style="font-size:0.9rem;"><input type="radio" name="q${i}" value="${esc(opt)}" required> ${esc(opt)}</label>`).join('')}</div>`).join('')}<button class="btn btn-primary w-full" type="submit">Submit Quiz (${totalMarks} Marks)</button></form></div></div>`; quizTimer = setInterval(() => { left--; const t = document.getElementById('qTimer'); if (t) t.textContent = left + 's'; if (left <= 0) { clearInterval(quizTimer); document.getElementById('quizForm')?.requestSubmit(); } }, 1000); }
+function openQuizModal(quizId) {
+  if (!requireAuthForFeature('Quiz', () => openQuizModal(quizId))) return;
+  const qz = SUBJECT_QUIZZES.find(q => q.id === quizId); if (!qz) return; clearInterval(quizTimer); let left = qz.durationSec || 300; const marksPerQ = qz.marksPerQ || 2; const totalMarks = qz.questions.length * marksPerQ; document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this){clearInterval(quizTimer);closeModal();}"><div class="modal"><button class="modal-close" onclick="clearInterval(quizTimer);closeModal()">&times;</button><div class="flex justify-between items-center gap-2 flex-wrap"><div><span class="badge">${esc(qz.subject)} • ${totalMarks} Marks</span><h2 class="mt-1">${esc(qz.subject)} Quiz</h2></div><span class="badge badge-warn" id="qTimer">${left}s</span></div><form id="quizForm" class="mt-2" onsubmit="submitQuiz(event,'${qz.id}')">${qz.questions.map((q, i) => `<div class="card mb-2"><strong>Q${i+1}. ${esc(q.q)}</strong>${q.options.map(opt => `<label class="flex items-center gap-1 mt-1" style="font-size:0.9rem;"><input type="radio" name="q${i}" value="${esc(opt)}" required> ${esc(opt)}</label>`).join('')}</div>`).join('')}<button class="btn btn-primary w-full" type="submit">Submit Quiz (${totalMarks} Marks)</button></form></div></div>`; quizTimer = setInterval(() => { left--; const t = document.getElementById('qTimer'); if (t) t.textContent = left + 's'; if (left <= 0) { clearInterval(quizTimer); document.getElementById('quizForm')?.requestSubmit(); } }, 1000); }
 function submitQuiz(e, quizId) { e.preventDefault(); clearInterval(quizTimer); const qz = SUBJECT_QUIZZES.find(q => q.id === quizId); const fd = new FormData(e.target); const marksPerQ = qz.marksPerQ || 2; let correct = 0; qz.questions.forEach((q, i) => { if (fd.get('q'+i) === q.ans) correct++; }); const total = qz.questions.length * marksPerQ; const score = correct * marksPerQ; const pct = Math.round((score / (total || 1)) * 100); const u = currentUser(); if (u) { DB.quizResults.unshift({ id: 'QR'+Date.now(), userId: u.id, quizId: qz.id, subject: qz.subject, score, total, pct, date: new Date().toISOString().slice(0,10) }); saveDB(); } closeModal(); toast(`${qz.subject}: ${score}/${total} (${pct}%)`); render(); }
 function claimCertificate(pkgId) { const u = currentUser(); const pkg = DB.packages.find(p => p.id === pkgId); const existing = DB.certificates.find(c => c.userId === u.id && c.courseName === pkg.name); if (existing) return openCertModal(existing.id); const cert = { id: 'CERT-DSE-2026-' + Math.floor(1000 + Math.random() * 9000), userId: u.id, studentName: u.name, courseName: pkg.name, issueDate: new Date().toISOString().slice(0,10), instructor: pkg.instructor, valid: true }; DB.certificates.push(cert); saveDB(); toast('Certificate generated!'); render(); openCertModal(cert.id); }
 function openCertModal(certId) { const cert = DB.certificates.find(c => c.id === certId); if (!cert) return; document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><div class="cert-box"><img src="https://i.ibb.co/8nVjf7G2/file-00000000a9e89211a6653e4521518afa.png" alt="DSEVORA Logo" style="width:54px;height:54px;border-radius:12px;object-fit:cover;margin-bottom:0.5rem;"><div class="badge">DSEVORA CERTIFICATE OF COMPLETION</div><h2 class="mt-2">${esc(cert.studentName)}</h2><p style="color:var(--muted);">has successfully completed</p><h3 class="mt-1" style="color:var(--primary-dark);">${esc(cert.courseName)}</h3><div class="flex justify-between items-center mt-3" style="font-size:0.84rem;color:var(--muted);"><div>ID: <strong>${esc(cert.id)}</strong><br>Date: ${esc(cert.issueDate)}<br>Authorized: ${esc(cert.instructor)}</div><div>${qrSvg(cert.id)}</div></div></div><button class="btn btn-primary w-full mt-2 no-print" onclick="window.print()">Print / Save PDF</button></div></div>`; }
