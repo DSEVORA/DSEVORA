@@ -610,8 +610,7 @@ function liveClassCardHTML(lc) {
 }
 function viewLive() {
   if (!currentUser()) return lockedSectionHTML('Live Classes', 'Login required to view and join Zoom live classes.');
-  const readyCount = DB.liveClasses.filter(x => String(x.zoomLink || '').trim()).length;
-  return `<section><div class="container"><div class="section-header"><span class="badge">Live Classes • Zoom (${readyCount}/${DB.liveClasses.length} Ready)</span><h2>Subject-wise Zoom Live Classes</h2><p>Introduction for DSEVORA এবং Advanced Video Editing-এ লিংক যুক্ত আছে; বাকি সাবজেক্টগুলোর লিংক Admin Panel → Live Classes থেকে সেভ করা যাবে।</p></div><div class="grid grid-3">${DB.liveClasses.map(liveClassCardHTML).join('')}</div></div></section>`;
+  return `<section><div class="container"><div class="section-header"><span class="badge">Live Classes • Zoom</span><h2>Subject-wise Zoom Live Classes</h2><p>Introduction for DSEVORA, Normal, Advanced & Professional Video Editing, Graphic & Photo Design, Canva, Communication, Coding, Freelancing, Marketing & Placement — every subject has its own Zoom option.</p></div><div class="grid grid-3">${DB.liveClasses.map(liveClassCardHTML).join('')}</div></div></section>`;
 }
 function viewFreelancing() { return `<section><div class="container"><div class="section-header"><span class="badge">Career & Freelancing</span><h2>Portfolio, Proposals & Placement Track</h2></div><div class="grid grid-3"><div class="card"><h3>01. Niche & Portfolio</h3><p class="mt-1" style="color:var(--muted);">Build 3–5 proof projects in editing, design, or web development with measurable outcomes.</p></div><div class="card"><h3>02. Client Outreach</h3><p class="mt-1" style="color:var(--muted);">Write clear scopes, milestones, revision limits, and transparent pricing packages.</p></div><div class="card"><h3>03. Placement Support</h3><p class="mt-1" style="color:var(--muted);">Available in PREMIUM PLUS with mock reviews and internal placement assistance.</p></div></div></div></section>`; }
 function viewCertificatesPage() { return `<section><div class="container" style="max-width:760px;"><div class="section-header"><span class="badge">Public Verification</span><h2>Verify DSEVORA Certificate</h2><p>Enter a Certificate ID to verify authenticity.</p></div><div class="card"><div class="flex gap-1"><input id="verifyInput" class="form-control" placeholder="Enter Certificate ID"><button class="btn btn-primary" onclick="verifyCertificate()">Verify</button></div><div id="verifyResult" class="mt-3"></div></div></div></section>`; }
@@ -734,9 +733,73 @@ function openPackageDetails(pkgId) { const pkg = DB.packages.find(p => p.id === 
 function openCoursePlayer(pkgId) { const u = currentUser(); if (!u) return openAuthModal('login'); const enr = DB.enrollments.find(e => e.userId === u.id && e.packageId === pkgId); if (!enr) return toast('Enroll first to access protected lessons.', 'warn'); const pkg = DB.packages.find(p => p.id === pkgId); const allLessons = pkg.modules.flatMap(m => m.lessons); if (!activeLessonId || !allLessons.some(l => l.id === activeLessonId)) activeLessonId = allLessons[0]?.id; const lesson = allLessons.find(l => l.id === activeLessonId) || allLessons[0]; const idx = allLessons.findIndex(l => l.id === lesson.id); const done = enr.completedLessons.includes(lesson.id); const pct = Math.min(100, Math.round((enr.completedLessons.length / (allLessons.length || 1)) * 100)); document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:780px;"><button class="modal-close" onclick="closeModal()">&times;</button><span class="badge">${esc(pkg.name)} • Lifetime Access • ${pct}%</span><h2 class="mt-1">${esc(lesson.title)}</h2><div class="progress-track mt-1 mb-2"><div class="progress-fill" style="width:${pct}%"></div></div><div class="card mb-2" style="background:var(--primary-tint);"><strong>Video Lesson Preview (${esc(lesson.dur)})</strong><p class="mt-1" style="color:var(--muted);">${esc(lesson.notes)}</p></div><div class="flex flex-wrap justify-between gap-1 mb-3"><button class="btn btn-outline btn-sm" ${idx<=0?'disabled':''} onclick="activeLessonId='${allLessons[Math.max(0,idx-1)].id}';openCoursePlayer('${pkgId}')">Previous</button><button class="btn btn-primary btn-sm" onclick="toggleLessonDone('${pkgId}','${lesson.id}')">${done?'Completed ✓':'Mark Complete'}</button><button class="btn btn-outline btn-sm" ${idx>=allLessons.length-1?'disabled':''} onclick="activeLessonId='${allLessons[Math.min(allLessons.length-1,idx+1)].id}';openCoursePlayer('${pkgId}')">Next</button></div></div></div>`; }
 function toggleLessonDone(pkgId, lessonId) { const u = currentUser(); const enr = DB.enrollments.find(e => e.userId === u.id && e.packageId === pkgId); if (!enr) return; const i = enr.completedLessons.indexOf(lessonId); if (i >= 0) enr.completedLessons.splice(i, 1); else enr.completedLessons.push(lessonId); saveDB(); openCoursePlayer(pkgId); render(); }
 function openQuizModal(quizId) {
-  if (!requireAuthForFeature('Quiz', () => openQuizModal(quizId))) return;
-  const qz = SUBJECT_QUIZZES.find(q => q.id === quizId); if (!qz) return; clearInterval(quizTimer); let left = qz.durationSec || 300; const marksPerQ = qz.marksPerQ || 2; const totalMarks = qz.questions.length * marksPerQ; document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this){clearInterval(quizTimer);closeModal();}"><div class="modal"><button class="modal-close" onclick="clearInterval(quizTimer);closeModal()">&times;</button><div class="flex justify-between items-center gap-2 flex-wrap"><div><span class="badge">${esc(qz.subject)} • ${totalMarks} Marks</span><h2 class="mt-1">${esc(qz.subject)} Quiz</h2></div><span class="badge badge-warn" id="qTimer">${left}s</span></div><form id="quizForm" class="mt-2" onsubmit="submitQuiz(event,'${qz.id}')">${qz.questions.map((q, i) => `<div class="card mb-2"><strong>Q${i+1}. ${esc(q.q)}</strong>${q.options.map(opt => `<label class="flex items-center gap-1 mt-1" style="font-size:0.9rem;"><input type="radio" name="q${i}" value="${esc(opt)}" required> ${esc(opt)}</label>`).join('')}</div>`).join('')}<button class="btn btn-primary w-full" type="submit">Submit Quiz (${totalMarks} Marks)</button></form></div></div>`; quizTimer = setInterval(() => { left--; const t = document.getElementById('qTimer'); if (t) t.textContent = left + 's'; if (left <= 0) { clearInterval(quizTimer); document.getElementById('quizForm')?.requestSubmit(); } }, 1000); }
-function submitQuiz(e, quizId) { e.preventDefault(); clearInterval(quizTimer); const qz = SUBJECT_QUIZZES.find(q => q.id === quizId); const fd = new FormData(e.target); const marksPerQ = qz.marksPerQ || 2; let correct = 0; qz.questions.forEach((q, i) => { if (fd.get('q'+i) === q.ans) correct++; }); const total = qz.questions.length * marksPerQ; const score = correct * marksPerQ; const pct = Math.round((score / (total || 1)) * 100); const u = currentUser(); if (u) { DB.quizResults.unshift({ id: 'QR'+Date.now(), userId: u.id, quizId: qz.id, subject: qz.subject, score, total, pct, date: new Date().toISOString().slice(0,10) }); saveDB(); } closeModal(); toast(`${qz.subject}: ${score}/${total} (${pct}%)`); render(); }
+  if (!currentUser()) {
+    requireAuthForFeature('Quiz', () => openQuizModal(quizId));
+    return;
+  }
+  const qz = SUBJECT_QUIZZES.find(q => q.id === quizId);
+  if (!qz) return toast('Quiz not found.', 'error');
+  clearInterval(quizTimer);
+  let left = qz.durationSec || 300;
+  const marksPerQ = qz.marksPerQ || 2;
+  const totalMarks = qz.questions.length * marksPerQ;
+  document.getElementById('modalRoot').innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this){clearInterval(quizTimer);closeModal();}">
+      <div class="modal">
+        <button class="modal-close" onclick="clearInterval(quizTimer);closeModal()">&times;</button>
+        <div class="flex justify-between items-center gap-2 flex-wrap">
+          <div><span class="badge">${esc(qz.subject)} • ${totalMarks} Marks</span><h2 class="mt-1">${esc(qz.subject)} Quiz</h2></div>
+          <span class="badge badge-warn" id="qTimer">${left}s</span>
+        </div>
+        <form id="quizForm" class="mt-2" onsubmit="submitQuiz(event,'${qz.id}')">
+          ${qz.questions.map((q, i) => `
+            <div class="card mb-2">
+              <strong>Q${i+1}. ${esc(q.q)}</strong>
+              ${q.options.map((opt, oi) => `
+                <label class="flex items-center gap-1 mt-1" style="font-size:0.9rem; cursor:pointer;">
+                  <input type="radio" name="q${i}" value="${oi}" required> ${esc(opt)}
+                </label>
+              `).join('')}
+            </div>
+          `).join('')}
+          <button class="btn btn-primary w-full" type="submit">Submit Quiz (${totalMarks} Marks)</button>
+        </form>
+      </div>
+    </div>`;
+  quizTimer = setInterval(() => {
+    left--;
+    const t = document.getElementById('qTimer');
+    if (t) t.textContent = left + 's';
+    if (left <= 0) {
+      clearInterval(quizTimer);
+      document.getElementById('quizForm')?.requestSubmit();
+    }
+  }, 1000);
+}
+function submitQuiz(e, quizId) {
+  e.preventDefault();
+  clearInterval(quizTimer);
+  const qz = SUBJECT_QUIZZES.find(q => q.id === quizId);
+  if (!qz) return;
+  const fd = new FormData(e.target);
+  const marksPerQ = qz.marksPerQ || 2;
+  let correct = 0;
+  qz.questions.forEach((q, i) => {
+    const selectedIdx = fd.get('q' + i);
+    if (selectedIdx !== null && q.options[Number(selectedIdx)] === q.ans) correct++;
+  });
+  const total = qz.questions.length * marksPerQ;
+  const score = correct * marksPerQ;
+  const pct = Math.round((score / (total || 1)) * 100);
+  const u = currentUser();
+  if (u) {
+    DB.quizResults.unshift({ id: 'QR' + Date.now(), userId: u.id, quizId: qz.id, subject: qz.subject, score, total, pct, date: new Date().toISOString().slice(0,10) });
+    saveDB();
+  }
+  closeModal();
+  toast(`${qz.subject}: ${score}/${total} (${pct}%)`);
+  render();
+}
 function claimCertificate(pkgId) { const u = currentUser(); const pkg = DB.packages.find(p => p.id === pkgId); const existing = DB.certificates.find(c => c.userId === u.id && c.courseName === pkg.name); if (existing) return openCertModal(existing.id); const cert = { id: 'CERT-DSE-2026-' + Math.floor(1000 + Math.random() * 9000), userId: u.id, studentName: u.name, courseName: pkg.name, issueDate: new Date().toISOString().slice(0,10), instructor: pkg.instructor, valid: true }; DB.certificates.push(cert); saveDB(); toast('Certificate generated!'); render(); openCertModal(cert.id); }
 function openCertModal(certId) { const cert = DB.certificates.find(c => c.id === certId); if (!cert) return; document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><div class="cert-box"><img src="https://i.ibb.co/8nVjf7G2/file-00000000a9e89211a6653e4521518afa.png" alt="DSEVORA Logo" style="width:54px;height:54px;border-radius:12px;object-fit:cover;margin-bottom:0.5rem;"><div class="badge">DSEVORA CERTIFICATE OF COMPLETION</div><h2 class="mt-2">${esc(cert.studentName)}</h2><p style="color:var(--muted);">has successfully completed</p><h3 class="mt-1" style="color:var(--primary-dark);">${esc(cert.courseName)}</h3><div class="flex justify-between items-center mt-3" style="font-size:0.84rem;color:var(--muted);"><div>ID: <strong>${esc(cert.id)}</strong><br>Date: ${esc(cert.issueDate)}<br>Authorized: ${esc(cert.instructor)}</div><div>${qrSvg(cert.id)}</div></div></div><button class="btn btn-primary w-full mt-2 no-print" onclick="window.print()">Print / Save PDF</button></div></div>`; }
 function openFeedbackModal() { document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><h2>Submit Feedback</h2><form class="mt-2" onsubmit="submitFeedback(event)"><div class="form-group"><label class="form-label">Name</label><input class="form-control" name="name" value="${esc(currentUser()?.name||'')}" required></div><div class="form-group"><label class="form-label">Course</label><select class="form-control" name="course">${DB.packages.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">Rating (1-5)</label><select class="form-control" name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div><div class="form-group"><label class="form-label">Feedback</label><textarea class="form-control" name="comment" required></textarea></div><button class="btn btn-primary w-full" type="submit">Submit for Admin Approval</button></form></div></div>`; }
