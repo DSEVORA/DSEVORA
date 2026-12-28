@@ -166,7 +166,7 @@
 <body>
 <header class="navbar no-print">
   <div class="container nav-inner">
-    <a href="https://ibb.co/5XV5SRCv" class="brand" onclick="navigate('home'); return false;">
+    <a href="#home" class="brand" onclick="navigate('home'); return false;">
       <img src="https://i.ibb.co/8nVjf7G2/file-00000000a9e89211a6653e4521518afa.png" alt="DSEVORA Logo" class="brand-logo">
       <span>𝗗 𝗦 𝗘 𝗩 𝗢 𝗥 𝗔</span>
     </a>
@@ -202,7 +202,7 @@
   <div class="container">
     <div class="grid grid-4">
       <div>
-        <a href="https://ibb.co/5XV5SRCv" class="brand mb-1" onclick="navigate('home'); return false;">
+        <a href="#home" class="brand mb-1" onclick="navigate('home'); return false;">
           <img src="https://i.ibb.co/8nVjf7G2/file-00000000a9e89211a6653e4521518afa.png" alt="DSEVORA Logo" class="brand-logo">
           <span>𝗗 𝗦 𝗘 𝗩 𝗢 𝗥 𝗔</span>
         </a>
@@ -239,15 +239,23 @@
 <div id="modalRoot"></div>
 <div class="toast-wrap" id="toastRoot"></div>
 <script>
-const STORAGE_KEY = 'dsevora_lms_v34';
+const STORAGE_KEY = 'dsevora_lms_v35';
 const COUPON_CODE = 'DS2027';
 const PAYMENT_QR_IMAGE_URL = 'https://i.ibb.co/XxHS1872/IMG-20261226-WA0007.jpg';
 const GOV_APPROVED_CERT_URL = 'https://i.ibb.co/5Wbx7D2b/DOC-20261227-WA0004.jpg';
 const GOV_APPROVED_CERT_LINK = 'https://ibb.co/jvnZpKHn';
 const COMPANY_DETAILS_PDF_URL = 'https://drive.google.com/file/d/1CMDvEgRonxgPhudLVDGCLZ5C4LIhRt2r/view?usp=drivesdk';
+const INTRO_DSEVORA_ZOOM = 'https://us05web.zoom.us/j/86357054798?pwd=06sXeagLms2UFrEcbYTGSU3YB25bsw.1';
 const ADVANCED_VIDEO_EDITING_ZOOM = 'https://us05web.zoom.us/j/84317751730?pwd=Z4fa3HRirSnIUI1k6qGORelDJzjLhP.1';
 const SUPPORT_PHONE = '+91 70031 89327';
 const SUPPORT_WHATSAPP_URL = 'https://wa.me/917003189327';
+
+function normalizeExternalUrl(raw) {
+  const cleaned = String(raw || '').trim();
+  if (!cleaned) return '';
+  if (/^https?:\/\//i.test(cleaned)) return cleaned;
+  return 'https://' + cleaned.replace(/^\/+/, '');
+}
 
 const ACCOUNT_CONFIG = [
   {
@@ -352,7 +360,7 @@ const STUDY_MATERIALS_PLACEHOLDER = [
 ];
 function defaultLiveClasses() {
   const subjects = [
-    ['Introduction for DSEVORA', 'Dhrubo Singha & Supravat Manna', 'Platform walkthrough, learning roadmap, support & live Q&A.', '01/01/2027 8:00 PM', 'https://us05web.zoom.us/j/86357054798?pwd=06sXeagLms2UFrEcbYTGSU3YB25bsw.1'],
+    ['Introduction for DSEVORA', 'Dhrubo Singha & Supravat Manna', 'Platform walkthrough, learning roadmap, support & live Q&A.', '01/01/2027 8:00 PM', INTRO_DSEVORA_ZOOM],
     ['Normal Video Editing', 'Dhrubo Singha', 'Beginner cuts, transitions, audio & export live classes.', 'Link Pending — Update in Admin', ''],
     ['Advanced Video Editing', 'Dhrubo Singha', 'Color grading, keyframes, speed ramps & effects live classes.', '28/12/2026 Monday', ADVANCED_VIDEO_EDITING_ZOOM],
     ['Professional Video Editing', 'Dhrubo Singha', 'Client-ready timelines, sound design & delivery live classes.', 'Link Pending — Update in Admin', ''],
@@ -463,7 +471,7 @@ function couponBarHTML() {
   return `<div class="coupon-bar"><div style="font-weight:700; color:var(--primary-dark); font-size:0.92rem;">Have a Coupon?</div><input class="form-control" id="couponInput" value="${esc(couponInputDraft)}" placeholder="Enter Coupon Code" oninput="couponInputDraft = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCouponCode(this.value);}"><button class="btn btn-primary btn-sm" type="button" onclick="applyCouponCode(document.getElementById('couponInput').value)">Apply</button>${couponApplied ? `<button class="btn btn-soft btn-sm" type="button" onclick="clearCouponCode()">Remove</button><span class="badge">DS2027 Applied (50% / 61.11% OFF)</span>` : `<span class="badge badge-gray">Standard Price Shown</span>`}</div>`;
 }
 function initDB() {
-  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dsevora_lms_v33');
+  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dsevora_lms_v34') || localStorage.getItem('dsevora_lms_v33');
   if (raw) { try { DB = JSON.parse(raw); } catch (_) { DB = seedDB(); } } else { DB = seedDB(); }
   DB.company.phone = SUPPORT_PHONE;
   DB.company.whatsapp = SUPPORT_WHATSAPP_URL;
@@ -476,9 +484,15 @@ function initDB() {
     const existingIdx = DB.liveClasses.findIndex(x => x.id === defItem.id || x.courseName === defItem.courseName);
     if (existingIdx === -1) {
       DB.liveClasses.unshift(defItem);
-    } else if (defItem.courseName === 'Advanced Video Editing') {
-      DB.liveClasses[existingIdx].zoomLink = ADVANCED_VIDEO_EDITING_ZOOM;
-      DB.liveClasses[existingIdx].datetime = '28/12/2026 Monday';
+    } else {
+      if (defItem.courseName === 'Introduction for DSEVORA') {
+        DB.liveClasses[existingIdx].zoomLink = INTRO_DSEVORA_ZOOM;
+        DB.liveClasses[existingIdx].datetime = '01/01/2027 8:00 PM';
+      }
+      if (defItem.courseName === 'Advanced Video Editing') {
+        DB.liveClasses[existingIdx].zoomLink = ADVANCED_VIDEO_EDITING_ZOOM;
+        DB.liveClasses[existingIdx].datetime = '28/12/2026 Monday';
+      }
     }
   }
   const introIdx = DB.liveClasses.findIndex(x => x.courseName === 'Introduction for DSEVORA');
@@ -562,11 +576,11 @@ function packageCardHTML(pkg) {
   const u = currentUser();
   const enrolled = u && DB.enrollments.some(e => e.userId === u.id && e.packageId === pkg.id);
   const displayPrice = getPkgDisplayPrice(pkg); const activePrice = getPkgActivePrice(pkg); const pct = getPkgDiscountPct(pkg);
-  return `<div class="card pkg-card ${pkg.featured ? 'featured' : ''}"><div class="flex justify-between items-center gap-1 flex-wrap"><span class="badge">${esc(pkg.badge || 'Course')}</span>${couponApplied ? `<span class="badge badge-info">${pct}% OFF</span>` : `<span style="font-size:0.84rem; color:var(--primary-dark); font-weight:700;">Lifetime Access</span>`}</div><h3 class="mt-2">${esc(pkg.name)}</h3><div class="pkg-price-wrap"><span class="pkg-price">₹${activePrice.toLocaleString('en-IN')}</span>${couponApplied ? `<span class="pkg-price-old">₹${displayPrice.toLocaleString('en-IN')}</span>` : ''}</div><p style="color:var(--muted); font-size:0.9rem;">${esc(pkg.description)}</p><div class="mt-1" style="font-size:0.83rem; color:var(--muted);"><strong>Mentor:</strong> ${esc(pkg.instructor)}</div><ul class="pkg-list">${(pkg.features || []).map(f => `<li><span style="color:var(--primary);font-weight:800;">✓</span><span>${esc(f)}</span></li>`).join('')}</ul>${pkg.banner ? `<a href="${esc(pkg.bannerLink||'#courses')}" target="_blank" rel="noopener" class="pkg-banner-wrap mb-2"><img src="${esc(pkg.banner)}" alt="${esc(pkg.name)}" class="pkg-banner"></a>` : ''}<div class="flex gap-1">${enrolled ? `<button class="btn btn-soft w-full" onclick="openCoursePlayer('${pkg.id}')">Continue Learning</button>` : `<button class="btn btn-primary w-full" onclick="openEnrollModal('${pkg.id}')">Enroll Now</button>`}<button class="btn btn-outline btn-sm" onclick="openPackageDetails('${pkg.id}')">Details</button></div></div>`;
+  return `<div class="card pkg-card ${pkg.featured ? 'featured' : ''}"><div class="flex justify-between items-center gap-1 flex-wrap"><span class="badge">${esc(pkg.badge || 'Course')}</span>${couponApplied ? `<span class="badge badge-info">${pct}% OFF</span>` : `<span style="font-size:0.84rem; color:var(--primary-dark); font-weight:700;">Lifetime Access</span>`}</div><h3 class="mt-2">${esc(pkg.name)}</h3><div class="pkg-price-wrap"><span class="pkg-price">₹${activePrice.toLocaleString('en-IN')}</span>${couponApplied ? `<span class="pkg-price-old">₹${displayPrice.toLocaleString('en-IN')}</span>` : ''}</div><p style="color:var(--muted); font-size:0.9rem;">${esc(pkg.description)}</p><div class="mt-1" style="font-size:0.83rem; color:var(--muted);"><strong>Mentor:</strong> ${esc(pkg.instructor)}</div><ul class="pkg-list">${(pkg.features || []).map(f => `<li><span style="color:var(--primary);font-weight:800;">✓</span><span>${esc(f)}</span></li>`).join('')}</ul>${pkg.banner ? `<a href="${esc(pkg.bannerLink||'#courses')}" target="_blank" rel="noopener noreferrer" class="pkg-banner-wrap mb-2"><img src="${esc(pkg.banner)}" alt="${esc(pkg.name)}" class="pkg-banner"></a>` : ''}<div class="flex gap-1">${enrolled ? `<button class="btn btn-soft w-full" onclick="openCoursePlayer('${pkg.id}')">Continue Learning</button>` : `<button class="btn btn-primary w-full" onclick="openEnrollModal('${pkg.id}')">Enroll Now</button>`}<button class="btn btn-outline btn-sm" onclick="openPackageDetails('${pkg.id}')">Details</button></div></div>`;
 }
 function foundersSectionHTML() {
   const founders = DB.company.founders || [];
-  return `<h3 class="mt-4 mb-2">About the Founders</h3><div class="grid grid-2">${founders.map(f => `<div class="card founder-card"><a href="${esc(f.link)}" target="_blank" rel="noopener" class="founder-photo-wrap"><img src="${esc(f.photo)}" alt="${esc(f.name)}" class="founder-photo"></a><div><span class="badge">${esc(f.qualification)}</span><h4 class="mt-1" style="font-size:1.25rem;">${esc(f.name)}</h4><p style="color:var(--primary-dark); font-size:0.88rem; font-weight:700;">${esc(f.role)}</p></div><p style="color:var(--muted); font-size:0.92rem;">${esc(f.bio)}</p><div><strong style="font-size:0.9rem;">Areas of Expertise</strong><ul class="founder-list mt-1">${(f.expertise || []).map(item => `<li>${esc(item)}</li>`).join('')}</ul></div><div class="founder-vision"><strong>My Vision:</strong> ${esc(f.vision)}<div class="mt-1" style="color:var(--primary-dark); font-weight:700;">${esc(f.motto)}</div></div></div>`).join('')}</div>`;
+  return `<h3 class="mt-4 mb-2">About the Founders</h3><div class="grid grid-2">${founders.map(f => `<div class="card founder-card"><a href="${esc(f.link)}" target="_blank" rel="noopener noreferrer" class="founder-photo-wrap"><img src="${esc(f.photo)}" alt="${esc(f.name)}" class="founder-photo"></a><div><span class="badge">${esc(f.qualification)}</span><h4 class="mt-1" style="font-size:1.25rem;">${esc(f.name)}</h4><p style="color:var(--primary-dark); font-size:0.88rem; font-weight:700;">${esc(f.role)}</p></div><p style="color:var(--muted); font-size:0.92rem;">${esc(f.bio)}</p><div><strong style="font-size:0.9rem;">Areas of Expertise</strong><ul class="founder-list mt-1">${(f.expertise || []).map(item => `<li>${esc(item)}</li>`).join('')}</ul></div><div class="founder-vision"><strong>My Vision:</strong> ${esc(f.vision)}<div class="mt-1" style="color:var(--primary-dark); font-weight:700;">${esc(f.motto)}</div></div></div>`).join('')}</div>`;
 }
 function viewHome() {
   const approvedFb = DB.feedbacks.filter(f => f.approved);
@@ -575,7 +589,8 @@ function viewHome() {
 function viewAbout() {
   const c = DB.company;
   const cert = c.govCertificate || { title: 'Government Approved Certificate', image: GOV_APPROVED_CERT_URL, link: GOV_APPROVED_CERT_LINK };
-  return `<section><div class="container"><div class="section-header"><span class="badge">About DSEVORA</span><h2>${esc(c.name)} — ${esc(c.tagline)}</h2><p>${esc(c.intro)}</p></div><div class="card gov-cert-card"><span class="badge badge-info">Official Recognition</span><h3 class="mt-1">${esc(cert.title)}</h3><a href="${esc(cert.link)}" target="_blank" rel="noopener noreferrer" class="gov-cert-wrap" style="display:block;"><img src="${esc(cert.image)}" alt="${esc(cert.title)}" class="gov-cert-img"></a></div><div class="grid grid-3"><div class="card"><h3>Mission</h3><p class="mt-1" style="color:var(--muted);">${esc(c.mission)}</p></div><div class="card"><h3>Vision</h3><p class="mt-1" style="color:var(--muted);">${esc(c.vision)}</p></div><div class="card"><h3>Teaching Methods</h3><p class="mt-1" style="color:var(--muted);">${esc(c.methods)}</p></div></div><div class="card mt-3"><h3>Achievements</h3><p class="mt-1" style="color:var(--primary-dark); font-weight:700;">${esc(c.achievements)}</p></div>${foundersSectionHTML()}<h3 class="mt-4 mb-2">Instructors</h3><div class="grid grid-2">${(c.instructors||[]).map(ins => `<div class="card"><div class="badge mb-1">${esc(ins.exp)}</div><h4>${esc(ins.name)}</h4><p style="color:var(--muted); font-size:0.9rem;">${esc(ins.role)}</p></div>`).join('')}</div><div class="card mt-4 text-center"><span class="badge badge-info">Official Document</span><h3 class="mt-2">Company Details</h3><p class="mt-1" style="color:var(--muted);">View the complete DSEVORA company profile PDF on Google Drive.</p><a class="btn btn-primary mt-2" href="${esc(COMPANY_DETAILS_PDF_URL)}" target="_blank" rel="noopener noreferrer">Open Company Details PDF</a></div></div></section>`;
+  const pdfUrl = normalizeExternalUrl(COMPANY_DETAILS_PDF_URL);
+  return `<section><div class="container"><div class="section-header"><span class="badge">About DSEVORA</span><h2>${esc(c.name)} — ${esc(c.tagline)}</h2><p>${esc(c.intro)}</p></div><div class="card gov-cert-card"><span class="badge badge-info">Official Recognition</span><h3 class="mt-1">${esc(cert.title)}</h3><a href="${esc(cert.link)}" target="_blank" rel="noopener noreferrer" class="gov-cert-wrap" style="display:block;"><img src="${esc(cert.image)}" alt="${esc(cert.title)}" class="gov-cert-img"></a></div><div class="grid grid-3"><div class="card"><h3>Mission</h3><p class="mt-1" style="color:var(--muted);">${esc(c.mission)}</p></div><div class="card"><h3>Vision</h3><p class="mt-1" style="color:var(--muted);">${esc(c.vision)}</p></div><div class="card"><h3>Teaching Methods</h3><p class="mt-1" style="color:var(--muted);">${esc(c.methods)}</p></div></div><div class="card mt-3"><h3>Achievements</h3><p class="mt-1" style="color:var(--primary-dark); font-weight:700;">${esc(c.achievements)}</p></div>${foundersSectionHTML()}<h3 class="mt-4 mb-2">Instructors</h3><div class="grid grid-2">${(c.instructors||[]).map(ins => `<div class="card"><div class="badge mb-1">${esc(ins.exp)}</div><h4>${esc(ins.name)}</h4><p style="color:var(--muted); font-size:0.9rem;">${esc(ins.role)}</p></div>`).join('')}</div><div class="card mt-4 text-center"><span class="badge badge-info">Official Document</span><h3 class="mt-2">Company Details</h3><p class="mt-1" style="color:var(--muted);">View the complete DSEVORA company profile PDF on Google Drive.</p><a class="btn btn-primary mt-2" href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">Open Company Details PDF</a></div></div></section>`;
 }
 function viewCourses() {
   const filtered = currentCat === 'All' ? DB.packages : DB.packages.filter(p => p.category === currentCat || (p.features||[]).some(f => f.toLowerCase().includes(currentCat.toLowerCase())));
@@ -583,29 +598,35 @@ function viewCourses() {
 }
 function setCat(cat) { currentCat = cat; render(); }
 
+function getLiveZoomUrl(lc) {
+  if (!lc) return '';
+  if (lc.courseName === 'Introduction for DSEVORA') return INTRO_DSEVORA_ZOOM;
+  if (lc.courseName === 'Advanced Video Editing') return ADVANCED_VIDEO_EDITING_ZOOM;
+  return normalizeExternalUrl(lc.zoomLink);
+}
+
 function joinZoomClass(id) {
   if (!requireAuthForFeature('Live Classes', () => joinZoomClass(id))) return;
   const lc = (DB.liveClasses || []).find(x => x.id === id);
-  const raw = String(lc?.zoomLink || '').trim();
-  if (!raw) {
+  const url = getLiveZoomUrl(lc);
+  if (!url) {
     return toast(`Zoom link will be added soon for ${lc?.courseName || lc?.title || 'this class'}.`, 'warn');
   }
-  const url = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
   const win = window.open(url, '_blank', 'noopener,noreferrer');
   if (!win) {
-    window.location.assign(url);
+    window.location.href = url;
   }
 }
 
 function liveClassCardHTML(lc) {
   const authed = Boolean(currentUser());
-  const rawZoom = String(lc.zoomLink || '').trim();
-  const hasZoom = Boolean(rawZoom);
-  const normalizedZoom = hasZoom ? (/^https?:\/\//i.test(rawZoom) ? rawZoom : 'https://' + rawZoom) : '';
+  const normalizedZoom = getLiveZoomUrl(lc);
+  const hasZoom = Boolean(normalizedZoom);
+  const recUrl = normalizeExternalUrl(lc.recording);
   const recAction = !authed
     ? `<button class="btn btn-soft btn-sm" type="button" onclick="requireAuthForFeature('Live Classes', () => navigate('live'))">Login for Recording</button>`
-    : (lc.recording && lc.recording.trim()
-      ? `<a class="btn btn-soft btn-sm" href="${esc(lc.recording.trim())}" target="_blank" rel="noopener noreferrer">Recording</a>`
+    : (recUrl
+      ? `<a class="btn btn-soft btn-sm" href="${esc(recUrl)}" target="_blank" rel="noopener noreferrer">Recording</a>`
       : `<button class="btn btn-soft btn-sm" type="button" onclick="toast('Recording not uploaded yet.', 'warn')">Recording</button>`);
   return `<div class="card ${authed ? '' : 'locked-card'}"><div class="flex justify-between items-center flex-wrap gap-1"><span class="badge">${esc(lc.courseName || 'Course Live Class')}</span><span class="badge ${hasZoom ? 'badge-info' : 'badge-warn'}">${hasZoom ? 'Zoom Ready' : 'Link Pending'}</span></div><h3 class="mt-2">${esc(lc.title)}</h3><p class="mt-1" style="font-size:0.84rem;color:var(--primary-dark);font-weight:600;">${esc(lc.datetime)} • ${esc(lc.instructor)}</p><p class="mt-1" style="color:var(--muted);font-size:0.9rem;">${esc(lc.desc)}</p><div class="flex gap-1 mt-3 flex-wrap">${authed && hasZoom ? `<a class="btn btn-primary btn-sm" href="${esc(normalizedZoom)}" target="_blank" rel="noopener noreferrer">Join Zoom Class</a>` : `<button class="btn btn-primary btn-sm" type="button" onclick="joinZoomClass('${esc(lc.id)}')">${authed ? 'Join Zoom Class' : 'Login to Join Zoom'}</button>`}${authed && hasZoom ? `<button class="btn btn-outline btn-sm" type="button" onclick="copyText('${esc(normalizedZoom)}')">Copy Link</button>` : ''}${recAction}</div></div>`;
 }
@@ -813,7 +834,7 @@ function savePkgPrice(id) { const p = DB.packages.find(x=>x.id===id); if (!p) re
 function saveLiveZoom(id) {
   const lc = DB.liveClasses.find(x => x.id === id); if (!lc) return;
   const raw = (document.getElementById('zoom_' + id)?.value || '').trim();
-  lc.zoomLink = raw && !/^https?:\/\//i.test(raw) ? 'https://' + raw : raw;
+  lc.zoomLink = normalizeExternalUrl(raw);
   lc.datetime = (document.getElementById('dt_' + id)?.value || lc.datetime).trim();
   saveDB(); toast('Zoom link saved.'); render();
 }
