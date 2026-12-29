@@ -172,6 +172,7 @@
     </a>
     <nav class="nav-links" id="desktopNav">
       <a href="#home" class="nav-link active" data-page="home" onclick="navigate('home'); return false;">Home</a>
+      <a href="#dashboard" class="nav-link" data-page="dashboard" onclick="navigate('dashboard'); return false;">Dashboard</a>
       <a href="#about" class="nav-link" data-page="about" onclick="navigate('about'); return false;">About Us</a>
       <a href="#courses" class="nav-link" data-page="courses" onclick="navigate('courses'); return false;">Courses</a>
       <a href="#materials" class="nav-link" data-page="materials" onclick="navigate('materials'); return false;">Study Materials</a>
@@ -187,6 +188,7 @@
   </div>
   <div class="mobile-menu" id="mobileMenu">
     <a href="#home" class="nav-link" onclick="navigate('home'); toggleMobileMenu(); return false;">Home</a>
+    <a href="#dashboard" class="nav-link" onclick="navigate('dashboard'); toggleMobileMenu(); return false;">Dashboard</a>
     <a href="#about" class="nav-link" onclick="navigate('about'); toggleMobileMenu(); return false;">About Us</a>
     <a href="#courses" class="nav-link" onclick="navigate('courses'); toggleMobileMenu(); return false;">Courses</a>
     <a href="#materials" class="nav-link" onclick="navigate('materials'); toggleMobileMenu(); return false;">Study Materials</a>
@@ -455,7 +457,7 @@ function seedDB() {
 let DB = null, session = null, currentPage = 'home', currentCat = 'All', dashTab = 'overview', adminTab = 'overview', activeLessonId = null, quizTimer = null;
 let couponApplied = false, couponInputDraft = '', pendingAuthAction = null;
 
-const PROTECTED_PAGES = new Set(['materials', 'quiz', 'live']);
+const PROTECTED_PAGES = new Set(['dashboard', 'materials', 'quiz', 'live']);
 
 function getPkgDisplayPrice(pkg) { const d = { pkg_pro: 3000, pkg_prem: 6000, pkg_plus: 18000 }; return Number(pkg.displayPrice ?? d[pkg.id] ?? pkg.price * 2); }
 function getPkgOfferPrice(pkg) { return Number(pkg.price); }
@@ -542,7 +544,7 @@ function toast(msg, type = 'success') { const wrap = document.getElementById('to
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('open'); }
 function navigate(page) {
-  const labels = { materials: 'Study Materials', quiz: 'Quiz', live: 'Live Classes' };
+  const labels = { dashboard: 'Dashboard', materials: 'Study Materials', quiz: 'Quiz', live: 'Live Classes' };
   if (PROTECTED_PAGES.has(page) && !currentUser()) {
     pendingAuthAction = () => { currentPage = page; syncNavActive(); render(); };
     toast(`Please login to access ${labels[page]}.`, 'warn');
@@ -570,7 +572,7 @@ function render() {
   document.getElementById('footerContact').innerHTML = `${esc(DB.company.email)}<br><a class="wa-link" href="${esc(SUPPORT_WHATSAPP_URL)}" target="_blank" rel="noopener noreferrer">${esc(SUPPORT_PHONE)} (WhatsApp)</a>`;
   const root = document.getElementById('appRoot');
   if (PROTECTED_PAGES.has(currentPage) && !currentUser()) {
-    const titles = { materials: 'Study Materials', quiz: 'Quiz', live: 'Live Classes' };
+    const titles = { dashboard: 'Dashboard', materials: 'Study Materials', quiz: 'Quiz', live: 'Live Classes' };
     root.innerHTML = lockedSectionHTML(titles[currentPage] || 'Section', 'Please sign in with your Student ID and password to access this section.');
     return;
   }
@@ -664,7 +666,7 @@ function profileCardHTML(u) {
       <div class="profile-avatar-circle">${avatarHTML}</div>
       <h2 style="font-size:1.85rem;">${esc(u.name)}</h2>
       <div class="mt-1"><span class="badge badge-info">Package: ${esc(u.enrolledPackageName || u.category)}</span></div>
-      <p class="mt-1" style="color:var(--muted); font-size:0.9rem;">ID: ${esc(u.id)}</p>
+      <p class="mt-1" style="color:var(--muted); font-size:0.9rem;">ID: <strong>${esc(u.id)}</strong> &nbsp;|&nbsp; Mobile: <strong>${esc(u.phone || 'Not provided')}</strong></p>
       <div class="grid grid-3 mt-3">
         <div class="stat-card"><div class="stat-val">₹${esc(u.weeklyIncome ?? '0000')}</div><div class="stat-lbl">Weekly Income</div></div>
         <div class="stat-card"><div class="stat-val">₹${esc(u.monthlyIncome ?? '0000')}</div><div class="stat-lbl">Monthly Income</div></div>
