@@ -239,7 +239,7 @@
 <div id="modalRoot"></div>
 <div class="toast-wrap" id="toastRoot"></div>
 <script>
-const STORAGE_KEY = 'dsevora_lms_v35';
+const STORAGE_KEY = 'dsevora_lms_v36';
 const COUPON_CODE = 'DS2027';
 const PAYMENT_QR_IMAGE_URL = 'https://i.ibb.co/XxHS1872/IMG-20261226-WA0007.jpg';
 const GOV_APPROVED_CERT_URL = 'https://i.ibb.co/5Wbx7D2b/DOC-20261227-WA0004.jpg';
@@ -376,7 +376,8 @@ function defaultLiveClasses() {
     ['Portfolio Creation', 'Dhrubo Singha', 'Case studies, showreels & project showcases live classes.', 'Link Pending — Update in Admin', ''],
     ['Affiliate Marketing', 'Supravat Manna', 'Funnels, trust building & campaign live classes.', 'Link Pending — Update in Admin', ''],
     ['Digital Marketing', 'Supravat Manna', 'Ads, content strategy & analytics live classes.', 'Link Pending — Update in Admin', ''],
-    ['Internal Placement Assistance', 'Supravat Manna & Dhrubo Singha', 'Mock reviews, resume prep & career guidance live classes.', 'Link Pending — Update in Admin', '']
+    ['Internal Placement Assistance', 'Supravat Manna & Dhrubo Singha', 'Mock reviews, resume prep & career guidance live classes.', 'Link Pending — Update in Admin', ''],
+    ['AI Animation Video Making', 'Dhrubo Singha', 'AI character motion, scene generation, voice sync & export live classes.', 'Link Pending — Update in Admin', '']
   ];
   return subjects.map(([courseName, instructor, desc, datetime, zoomLink], i) => ({
     id: 'LC_SUB_' + (i + 1), courseName, title: `${courseName} — Zoom Live Class`,
@@ -431,11 +432,11 @@ function seedDB() {
         { name: 'Dhrubo Singha', role: 'Co-Founder, Developer & Designer', exp: '5+ yrs' }
       ]
     },
-    categories: ['Normal Video Editing', 'Advanced Video Editing', 'Professional Video Editing', 'Graphic Design', 'Photo Editing', 'Canva Design', 'Communication Skills', 'Public Speaking', 'C Programming', 'Python Programming', 'Website Development', 'Freelancing', 'Portfolio Creation', 'Affiliate Marketing', 'Digital Marketing'],
+    categories: ['Normal Video Editing', 'Advanced Video Editing', 'Professional Video Editing', 'Graphic Design', 'Photo Editing', 'Canva Design', 'Communication Skills', 'Public Speaking', 'C Programming', 'Python Programming', 'Website Development', 'Freelancing', 'Portfolio Creation', 'Affiliate Marketing', 'Digital Marketing', 'AI Animation Video Making'],
     packages: [
       { id: 'pkg_pro', name: 'PRO + NORMAL', displayPrice: 3000, price: 1500, duration: 'Lifetime Access', badge: 'Starter • Lifetime', featured: false, category: 'Normal Video Editing', instructor: 'Dhrubo Singha', banner: 'https://i.ibb.co/MxHmd9tv/file-00000000ede09210acc0a2a8251a1d27.png', bannerLink: 'https://ibb.co/VcGs63z1', description: 'Essential video editing skills for beginners with lifetime access.', features: ['Lifetime Access', 'Normal Video Editing'], modules: [{ title: 'Module 1: Editing Basics', lessons: [{ id: 'l1', title: 'Timeline Cuts & Transitions', dur: '18m', notes: 'Cut pacing, jump cuts, cross-dissolves, and 1080p export settings.' }, { id: 'l2', title: 'Audio Cleanup & Music', dur: '21m', notes: 'Voice leveling, noise reduction, and copyright-safe audio.' }] }] },
       { id: 'pkg_prem', name: 'PREMIUM + ADVANCE', displayPrice: 6000, price: 3000, duration: 'Lifetime Access', badge: 'Most Popular • Lifetime', featured: true, category: 'Graphic Design', instructor: 'Dhrubo Singha & Supravat Manna', banner: 'https://i.ibb.co/Lz41BV52/file-00000000e5b092108059942045d69e6a.png', bannerLink: 'https://ibb.co/8DF9G1cS', description: 'Advanced editing, graphic design, photo editing, and communication mastery with lifetime access.', features: ['Lifetime Access', 'Advanced Video Editing', 'Graphic Design', 'Photo Editing', 'Communication Skills'], modules: [{ title: 'Module 1: Motion & Color', lessons: [{ id: 'l4', title: 'Color Grading & Keyframes', dur: '28m', notes: 'LUT workflows, curves, skin tones, and motion easing.' }, { id: 'l5', title: 'Social Campaign Design', dur: '25m', notes: 'Typography hierarchy, grid systems, and poster layout.' }] }, { title: 'Module 2: Photo Retouching', lessons: [{ id: 'l6', title: 'Frequency Separation & Export', dur: '22m', notes: 'Clean masking, lighting balance, and web optimization.' }] }] },
-      { id: 'pkg_plus', name: 'PREMIUM PLUS', displayPrice: 18000, price: 7000, duration: 'Lifetime Access', badge: 'Complete Career • Lifetime', featured: false, category: 'Website Development', instructor: 'Dhrubo Singha & Supravat Manna', banner: 'https://i.ibb.co/zWCCNr2R/file-00000000c1c89210b787d2bf90404b48.png', bannerLink: 'https://ibb.co/Ngff7sNj', description: 'Full stack creative, programming, freelancing, portfolio, Canva, and placement support with lifetime access.', features: ['Lifetime Access', 'Professional Video Editing', 'Graphic Design', 'Photo Editing', 'C Programming', 'Python Programming', 'Communication Skills', 'Website Development', 'Public Speaking', 'Freelancing', 'Portfolio Creation', 'Canva Design', 'Internal Placement Assistance'], modules: [{ title: 'Module 1: Programming & Web', lessons: [{ id: 'l7', title: 'C & Python Foundations', dur: '35m', notes: 'Variables, loops, functions, and problem-solving patterns.' }, { id: 'l8', title: 'Responsive Web Development', dur: '40m', notes: 'Semantic HTML, CSS Grid/Flexbox, and DOM scripting.' }] }, { title: 'Module 2: Freelancing & Career', lessons: [{ id: 'l9', title: 'Portfolio & Client Proposals', dur: '30m', notes: 'Case studies, pricing packages, and interview readiness.' }] }] }
+      { id: 'pkg_plus', name: 'PREMIUM PLUS', displayPrice: 18000, price: 7000, duration: 'Lifetime Access', badge: 'Complete Career • Lifetime', featured: false, category: 'Website Development', instructor: 'Dhrubo Singha & Supravat Manna', banner: 'https://i.ibb.co/zWCCNr2R/file-00000000c1c89210b787d2bf90404b48.png', bannerLink: 'https://ibb.co/Ngff7sNj', description: 'Full stack creative, programming, freelancing, portfolio, Canva, AI animation, and placement support with lifetime access.', features: ['Lifetime Access', 'Professional Video Editing', 'Graphic Design', 'Photo Editing', 'C Programming', 'Python Programming', 'Communication Skills', 'Website Development', 'Public Speaking', 'Freelancing', 'Portfolio Creation', 'Canva Design', 'AI Animation Video Making', 'Internal Placement Assistance'], modules: [{ title: 'Module 1: Programming & Web', lessons: [{ id: 'l7', title: 'C & Python Foundations', dur: '35m', notes: 'Variables, loops, functions, and problem-solving patterns.' }, { id: 'l8', title: 'Responsive Web Development', dur: '40m', notes: 'Semantic HTML, CSS Grid/Flexbox, and DOM scripting.' }] }, { title: 'Module 2: Freelancing & Career', lessons: [{ id: 'l9', title: 'Portfolio & Client Proposals', dur: '30m', notes: 'Case studies, pricing packages, and interview readiness.' }] }] }
     ],
     users, enrollments, enrollmentRequests: [], liveClasses: defaultLiveClasses(), quizzes: SUBJECT_QUIZZES, quizResults, certificates,
     referrals: [{ id: 'REF1', referrerId: 'DSE2026001', referredUserId: 'DSE2026001', referredName: 'Demo Referral', status: 'verified', reward: 150, date: '2026-10-05' }],
@@ -471,11 +472,24 @@ function couponBarHTML() {
   return `<div class="coupon-bar"><div style="font-weight:700; color:var(--primary-dark); font-size:0.92rem;">Have a Coupon?</div><input class="form-control" id="couponInput" value="${esc(couponInputDraft)}" placeholder="Enter Coupon Code" oninput="couponInputDraft = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCouponCode(this.value);}"><button class="btn btn-primary btn-sm" type="button" onclick="applyCouponCode(document.getElementById('couponInput').value)">Apply</button>${couponApplied ? `<button class="btn btn-soft btn-sm" type="button" onclick="clearCouponCode()">Remove</button><span class="badge">DS2027 Applied (50% / 61.11% OFF)</span>` : `<span class="badge badge-gray">Standard Price Shown</span>`}</div>`;
 }
 function initDB() {
-  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dsevora_lms_v34') || localStorage.getItem('dsevora_lms_v33');
+  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dsevora_lms_v35') || localStorage.getItem('dsevora_lms_v34') || localStorage.getItem('dsevora_lms_v33');
   if (raw) { try { DB = JSON.parse(raw); } catch (_) { DB = seedDB(); } } else { DB = seedDB(); }
   DB.company.phone = SUPPORT_PHONE;
   DB.company.whatsapp = SUPPORT_WHATSAPP_URL;
   DB.company.govCertificate = { title: 'Government Approved Certificate', image: GOV_APPROVED_CERT_URL, link: GOV_APPROVED_CERT_LINK };
+
+  const plusPkg = (DB.packages || []).find(p => p.id === 'pkg_plus');
+  if (plusPkg) {
+    plusPkg.features = Array.isArray(plusPkg.features) ? plusPkg.features : [];
+    if (!plusPkg.features.includes('AI Animation Video Making')) {
+      const idx = plusPkg.features.indexOf('Internal Placement Assistance');
+      if (idx >= 0) plusPkg.features.splice(idx, 0, 'AI Animation Video Making');
+      else plusPkg.features.push('AI Animation Video Making');
+    }
+  }
+  if (Array.isArray(DB.categories) && !DB.categories.includes('AI Animation Video Making')) {
+    DB.categories.push('AI Animation Video Making');
+  }
 
   const defaultsLC = defaultLiveClasses();
   DB.liveClasses = Array.isArray(DB.liveClasses) ? DB.liveClasses : [];
@@ -483,7 +497,7 @@ function initDB() {
     const defItem = defaultsLC[i];
     const existingIdx = DB.liveClasses.findIndex(x => x.id === defItem.id || x.courseName === defItem.courseName);
     if (existingIdx === -1) {
-      DB.liveClasses.unshift(defItem);
+      DB.liveClasses.push(defItem);
     } else {
       if (defItem.courseName === 'Introduction for DSEVORA') {
         DB.liveClasses[existingIdx].zoomLink = INTRO_DSEVORA_ZOOM;
@@ -632,7 +646,7 @@ function liveClassCardHTML(lc) {
 }
 function viewLive() {
   if (!currentUser()) return lockedSectionHTML('Live Classes', 'Login required to view and join Zoom live classes.');
-  return `<section><div class="container"><div class="section-header"><span class="badge">Live Classes • Zoom</span><h2>Subject-wise Zoom Live Classes</h2><p>Introduction for DSEVORA, Normal, Advanced & Professional Video Editing, Graphic & Photo Design, Canva, Communication, Coding, Freelancing, Marketing & Placement — every subject has its own Zoom option.</p></div><div class="grid grid-3">${DB.liveClasses.map(liveClassCardHTML).join('')}</div></div></section>`;
+  return `<section><div class="container"><div class="section-header"><span class="badge">Live Classes • Zoom</span><h2>Subject-wise Zoom Live Classes</h2><p>Introduction for DSEVORA, Normal, Advanced & Professional Video Editing, Graphic & Photo Design, Canva, Communication, Coding, Freelancing, Marketing, AI Animation & Placement — every subject has its own Zoom option.</p></div><div class="grid grid-3">${DB.liveClasses.map(liveClassCardHTML).join('')}</div></div></section>`;
 }
 function viewFreelancing() { return `<section><div class="container"><div class="section-header"><span class="badge">Career & Freelancing</span><h2>Portfolio, Proposals & Placement Track</h2></div><div class="grid grid-3"><div class="card"><h3>01. Niche & Portfolio</h3><p class="mt-1" style="color:var(--muted);">Build 3–5 proof projects in editing, design, or web development with measurable outcomes.</p></div><div class="card"><h3>02. Client Outreach</h3><p class="mt-1" style="color:var(--muted);">Write clear scopes, milestones, revision limits, and transparent pricing packages.</p></div><div class="card"><h3>03. Placement Support</h3><p class="mt-1" style="color:var(--muted);">Available in PREMIUM PLUS with mock reviews and internal placement assistance.</p></div></div></div></section>`; }
 function viewCertificatesPage() { return `<section><div class="container" style="max-width:760px;"><div class="section-header"><span class="badge">Public Verification</span><h2>Verify DSEVORA Certificate</h2><p>Enter a Certificate ID to verify authenticity.</p></div><div class="card"><div class="flex gap-1"><input id="verifyInput" class="form-control" placeholder="Enter Certificate ID"><button class="btn btn-primary" onclick="verifyCertificate()">Verify</button></div><div id="verifyResult" class="mt-3"></div></div></div></section>`; }
