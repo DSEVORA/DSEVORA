@@ -250,6 +250,7 @@ const GOV_APPROVED_CERT_LINK = 'https://ibb.co/jvnZpKHn';
 const COMPANY_DETAILS_PDF_URL = 'https://drive.google.com/file/d/1CMDvEgRonxgPhudLVDGCLZ5C4LIhRt2r/view?usp=drivesdk';
 const INTRO_DSEVORA_ZOOM = 'https://us05web.zoom.us/j/86357054798?pwd=06sXeagLms2UFrEcbYTGSU3YB25bsw.1';
 const ADVANCED_VIDEO_EDITING_ZOOM = 'https://us05web.zoom.us/j/84317751730?pwd=Z4fa3HRirSnIUI1k6qGORelDJzjLhP.1';
+const AI_ANIMATION_ZOOM = 'https://us05web.zoom.us/j/82749871734?pwd=bO987d4MnWeSinCLyZdVEHkpIEIkwg.1';
 const SUPPORT_PHONE = '+91 70031 89327';
 const SUPPORT_WHATSAPP_URL = 'https://wa.me/917003189327';
 
@@ -407,7 +408,7 @@ function defaultLiveClasses() {
     ['Affiliate Marketing', 'Supravat Manna', 'Funnels, trust building & campaign live classes.', 'Link Pending — Update in Admin', ''],
     ['Digital Marketing', 'Supravat Manna', 'Ads, content strategy & analytics live classes.', 'Link Pending — Update in Admin', ''],
     ['Internal Placement Assistance', 'Supravat Manna & Dhrubo Singha', 'Mock reviews, resume prep & career guidance live classes.', 'Link Pending — Update in Admin', ''],
-    ['AI Animation Video Making', 'Dhrubo Singha', 'AI character motion, scene generation, voice sync & export live classes.', 'Link Pending — Update in Admin', '']
+    ['AI Animation Video Making', 'Dhrubo Singha', 'AI character motion, scene generation, voice sync & export live classes.', '03/01/2027 Sunday', AI_ANIMATION_ZOOM]
   ];
   return subjects.map(([courseName, instructor, desc, datetime, zoomLink], i) => ({
     id: 'LC_SUB_' + (i + 1), courseName, title: `${courseName} — Zoom Live Class`,
@@ -537,6 +538,10 @@ function initDB() {
         DB.liveClasses[existingIdx].zoomLink = ADVANCED_VIDEO_EDITING_ZOOM;
         DB.liveClasses[existingIdx].datetime = '28/12/2026 Monday';
       }
+      if (defItem.courseName === 'AI Animation Video Making') {
+        DB.liveClasses[existingIdx].zoomLink = AI_ANIMATION_ZOOM;
+        DB.liveClasses[existingIdx].datetime = '03/01/2027 Sunday';
+      }
     }
   }
   const introIdx = DB.liveClasses.findIndex(x => x.courseName === 'Introduction for DSEVORA');
@@ -646,6 +651,7 @@ function getLiveZoomUrl(lc) {
   if (!lc) return '';
   if (lc.courseName === 'Introduction for DSEVORA') return INTRO_DSEVORA_ZOOM;
   if (lc.courseName === 'Advanced Video Editing') return ADVANCED_VIDEO_EDITING_ZOOM;
+  if (lc.courseName === 'AI Animation Video Making') return AI_ANIMATION_ZOOM;
   return normalizeExternalUrl(lc.zoomLink);
 }
 
